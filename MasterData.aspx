@@ -7,8 +7,10 @@
     </div>
     <div class="card">
         <asp:Literal ID="litNotice" runat="server" />
-        <asp:GridView ID="gvMasterData" runat="server" CssClass="audit-table master-table" AutoGenerateColumns="true"
-            GridLines="None" EmptyDataText="" />
+        <div class="audit-table-wrap">
+            <asp:GridView ID="gvMasterData" runat="server" CssClass="audit-table master-table" AutoGenerateColumns="true"
+                GridLines="None" EmptyDataText="" />
+        </div>
         <asp:Literal ID="litEmpty" runat="server" />
     </div>
 </asp:Content>

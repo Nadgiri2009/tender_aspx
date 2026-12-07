@@ -1,20 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Copy to Web.config, then set the local database, upload directory, and secrets. -->
 <configuration>
   <connectionStrings>
-    <!-- Environment-specific: change server / database / credentials -->
-    <add name="SmcTenderDb" connectionString="Server=localhost\SQLEXPRESS02;Database=SMC_DB;Integrated Security=True;MultipleActiveResultSets=False;Connect Timeout=15" providerName="System.Data.SqlClient" />
+    <add name="SmcTenderDb"
+         connectionString="Data Source=[YOUR_SQL_SERVER];Initial Catalog=[YOUR_DATABASE];Integrated Security=True;TrustServerCertificate=True"
+         providerName="System.Data.SqlClient" />
   </connectionStrings>
   <appSettings>
-    <add key="ValidationSettings:UnobtrusiveValidationMode" value="None" />
-    <add key="DemoOtpEnabled" value="true" />
-    <add key="DemoOtp" value="123456" />
-    <add key="UploadRootPath" value="~/App_Data/Uploads" /> <!-- or an absolute path outside the web root, e.g. D:\SMC\TenderUploads -->
-    <!-- SMS gateway: GET url with placeholders {mobile} {otp} {message} {apikey}. Leave empty = OTP cannot be sent (login blocked). -->
+    <add key="ValidationSettings:UnobtrusiveValidationMode" value="WebForms" />
+    <add key="DemoOtpEnabled" value="false" />
+    <add key="DemoOtp" value="" />
+    <add key="UploadRootPath" value="[SET_UPLOAD_DIRECTORY]" />
     <add key="SmsGatewayUrl" value="" />
     <add key="SmsApiKey" value="" />
-    <add key="SmsMessageTemplate" value="Your SMC Tender Portal OTP is {otp}. Valid for 5 minutes. Do not share it." />
+    <add key="SmsMessageTemplate" value="Your SMC Tender Portal OTP is {otp}" />
     <add key="OtpExpiryMinutes" value="5" />
-    <add key="OtpPepper" value="CHANGE-THIS-LONG-RANDOM-SECRET" />
+    <add key="OtpPepper" value="REPLACE_WITH_A_LONG_RANDOM_SECRET" />
   </appSettings>
   <system.web>
     <compilation debug="false" targetFramework="4.8" />
@@ -41,7 +42,11 @@
         <add value="Default.aspx" />
       </files>
     </defaultDocument>
-    <security><requestFiltering><requestLimits maxAllowedContentLength="15728640" /></requestFiltering></security>
+    <security>
+      <requestFiltering>
+        <requestLimits maxAllowedContentLength="15728640" />
+      </requestFiltering>
+    </security>
     <httpProtocol>
       <customHeaders>
         <remove name="X-Powered-By" />

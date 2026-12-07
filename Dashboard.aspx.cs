@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -12,7 +13,15 @@ public partial class DashboardPage : Page
     protected void Page_Load(object sender, EventArgs e)
     {
         if (!DbHelper.Guard()) return;
-        if (!IsPostBack) BindDepts();
+        if (!IsPostBack)
+        {
+            BindDepts();
+            string filter = Request.QueryString["filter"];
+            if (filter == "pending" || filter == "active" || filter == "value" || filter == "shortfalls" || filter == "compliance")
+                hfDashboardFilter.Value = filter;
+            chkMine.Checked = hfDashboardFilter.Value == "pending";
+        }
+        ShowQueueFilter();
         BindKpis();
         BindQueue();
     }
@@ -43,11 +52,48 @@ public partial class DashboardPage : Page
         DataRow r = k.Rows[0];
         decimal lakhs = Convert.ToDecimal(r["Val"]) / 100000m;
         litKpi.Text = "<div class='kpis'>" +
-            "<div class='kpi'><b>" + r["Pending"] + "</b><span>Pending My Action</span></div>" +
-            "<div class='kpi'><b>" + r["Active"] + "</b><span>Active Tenders</span></div>" +
-            "<div class='kpi'><b>&#8377; " + lakhs.ToString("N2") + " L</b><span>Total Estimated Value (Lakhs)</span></div>" +
-            "<div class='kpi " + (Convert.ToInt32(sf) > 0 ? "warn" : "") + "'><b>" + sf + "</b><span>Open Shortfalls</span></div>" +
-            "<div class='kpi warn'><b>" + r["Sec73"] + " / " + r["Asd"] + "</b><span>Compliance Alerts (Sec 73 &gt; &#8377;25L / ASD Required)</span></div></div>";
+            Kpi("pending", Convert.ToString(r["Pending"]), "Pending My Action", "View tenders waiting for your role", "kpi-pending") +
+            Kpi("active", Convert.ToString(r["Active"]), "Active Tenders", "View all active tenders", "kpi-active") +
+            Kpi("value", "&#8377; " + lakhs.ToString("N2") + " L", "Estimated Value", "View active tenders and their estimated value", "kpi-value") +
+            Kpi("shortfalls", Convert.ToString(sf), "Open Shortfalls", "View tenders with an open shortfall", "kpi-shortfalls") +
+            Kpi("compliance", Convert.ToString(r["Sec73"]) + " / " + Convert.ToString(r["Asd"]), "Compliance Alerts", "View Section 73 and ASD alerts", "kpi-compliance") + "</div>";
+    }
+
+    static string Kpi(string filter, string value, string label, string description, string style)
+    {
+        return "<a class='kpi " + style + "' href='Dashboard.aspx?filter=" + filter + "#queue' title='" +
+            HttpUtility.HtmlAttributeEncode(description) + "'>" +
+            "<span class='kpi-icon' aria-hidden='true'><svg viewBox='0 0 24 24'><path d='M4 19V5m0 14h16M8 15l3-4 3 2 5-7'></path></svg></span>" +
+            "<b>" + value + "</b><span class='kpi-label'>" + HttpUtility.HtmlEncode(label) + "</span>" +
+            "<small>" + HttpUtility.HtmlEncode(description) + "</small></a>";
+    }
+
+    string FilterLabel(string filter)
+    {
+        switch (filter)
+        {
+            case "pending": return "Pending My Action";
+            case "active": return "Active Tenders";
+            case "value": return "Estimated Value";
+            case "shortfalls": return "Open Shortfalls";
+            case "compliance": return "Compliance Alerts";
+            default: return null;
+        }
+    }
+
+    void ShowQueueFilter()
+    {
+        string label = FilterLabel(hfDashboardFilter.Value);
+        litQueueFilter.Text = label == null ? "" :
+            "<div class='queue-filter'>Showing: <b>" + HttpUtility.HtmlEncode(label) +
+            "</b><a href='Dashboard.aspx#queue'>Clear filter</a></div>";
+    }
+
+    protected void chkMine_CheckedChanged(object sender, EventArgs e)
+    {
+        hfDashboardFilter.Value = chkMine.Checked ? "pending" : "";
+        ShowQueueFilter();
+        BindQueue();
     }
 
     void BindQueue()
@@ -68,13 +114,17 @@ public partial class DashboardPage : Page
             ps.Add(DbHelper.P("@q", "%" + q.Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]") + "%"));
         }
         if (chkMine.Checked) sql += "AND t.StatusCode IN (" + DbHelper.InClause(ps, "m", DbHelper.StatusesForRole(DbHelper.Role)) + ") ";
+        else if (hfDashboardFilter.Value == "shortfalls")
+            sql += "AND EXISTS (SELECT 1 FROM TenderShortfalls s WHERE s.TenderId=t.TenderId AND s.Status='OPEN') ";
+        else if (hfDashboardFilter.Value == "compliance")
+            sql += "AND (t.EstimatedCost>2500000 OR ISNULL(f.AsdRequired,0)=1) ";
         sql += "ORDER BY d.DeptName, t.CreatedAt DESC";
         _tenders = DbHelper.Query(sql, ps.ToArray());
 
         DataView dv = new DataView(_tenders);
         DataTable depts = dv.ToTable(true, "DepartmentId", "DepartmentName");
         rptDept.DataSource = depts; rptDept.DataBind();
-        litEmpty.Text = depts.Rows.Count == 0 ? "<div class='alert info'>No active tenders match the current filters.</div>" : "";
+        litEmpty.Text = depts.Rows.Count == 0 ? "<div class='alert info'>No tenders match the current filters.</div>" : "";
     }
 
     protected void rptDept_ItemDataBound(object sender, RepeaterItemEventArgs e)

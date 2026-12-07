@@ -1,0 +1,33 @@
+# Local configuration may contain connection details, OTP values, or API keys.
+/Web.config
+/Web.*.config
+**/Secrets.config
+**/secrets*.config
+**/secrets*.json
+**/appsettings.Local.json
+**/appsettings.*.Local.json
+.env
+.env.*
+!.env.example
+
+# Private keys and signing certificates.
+*.pfx
+*.p12
+*.key
+*.pem
+
+# User-uploaded tender documents and local database files.
+/App_Data/Uploads/*
+!/App_Data/Uploads/.gitkeep
+*.mdf
+*.ldf
+*.bak
+
+# Build output and per-user IDE state.
+bin/
+obj/
+.vs/
+TestResults/
+*.user
+*.suo
+*.log

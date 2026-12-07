@@ -7,7 +7,7 @@
         <p>Track active procurement, published tenders, work values and awarded projects through one public information dashboard.</p>
         <div class="hero-actions">
             <a class="btn hero-primary" href="#public-dashboard">View Public Dashboard</a>
-            <a class="btn sec" href="~/Login.aspx" runat="server">Portal Login</a>
+            <a class="btn sec" href="~/Login.aspx" runat="server">Login</a>
         </div>
     </div>
 </section>

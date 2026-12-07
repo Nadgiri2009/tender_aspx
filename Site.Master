@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SMC Tender Management Portal</title>
-    <link href="~/Content/site.css?v=20261207" rel="stylesheet" runat="server" />
+    <link href="~/Content/site.css?v=20261207-responsive" rel="stylesheet" runat="server" />
     <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
 </head>
 <body>
@@ -33,7 +33,7 @@
                     <asp:Literal ID="litApplicant" runat="server" />
                     <a class="nav-login" href="~/ApplicantLogout.aspx" runat="server">Sign out</a>
                 </asp:Panel>
-                <asp:HyperLink ID="lnkPortalLogin" runat="server" CssClass="nav-login" NavigateUrl="~/Login.aspx" Text="Portal Login" />
+                <asp:HyperLink ID="lnkPortalLogin" runat="server" CssClass="nav-login" NavigateUrl="~/Login.aspx" Text="Login" />
             </nav>
         </header>
     </asp:Panel>

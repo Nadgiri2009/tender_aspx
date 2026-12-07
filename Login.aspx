@@ -1,16 +1,13 @@
 <%@ Page Title="Login" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeFile="Login.aspx.cs" Inherits="LoginPage" %>
 <asp:Content ID="c1" ContentPlaceHolderID="MainContent" runat="server">
-<section class="login-shell">
+<section class="login-shell login-shell-center">
     <div class="login-intro">
         <span class="eyebrow">Secure Portal Access</span>
         <h1>Welcome to the Tender Management Portal</h1>
         <p>Sign in with a registered mobile number and one-time password to access role-based tender workflows.</p>
-        <div class="login-roles">
-            <span>JE</span><span>Kaksh</span><span>Samity</span><span>Audit</span>
-        </div>
     </div>
     <div class="center card login-card">
-        <h2>Portal Login</h2>
+        <h2>Login</h2>
         <asp:Literal ID="litMsg" runat="server" />
         <asp:Panel ID="pnlMobile" runat="server" DefaultButton="btnSend">
             <label class="lbl">Registered Mobile Number</label>

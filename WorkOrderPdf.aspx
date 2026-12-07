@@ -7,6 +7,9 @@ body{font-family:"Times New Roman",serif;color:#000;margin:0;background:#eee}.sh
 h3{text-align:center;text-decoration:underline;margin:14px 0}table{width:100%;border-collapse:collapse;margin:10px 0}td,th{border:1px solid #000;padding:6px 8px;font-size:13px;text-align:left;vertical-align:top}th{width:34%;background:#f2f2f2}
 .sig{display:flex;justify-content:space-between;margin-top:70px;font-size:13px}.sig div{width:44%;text-align:center;border-top:1px solid #000;padding-top:6px}
 .hash{font-family:Consolas,monospace;font-size:11px;word-break:break-all}.np{text-align:center;margin:10px}.np button{padding:8px 20px;font-size:14px;cursor:pointer}
+td,th{overflow-wrap:anywhere}
+.sample-banner{margin:12px 0;padding:12px;border:2px solid #a5261c;background:#fff0ee;color:#8f1b13;text-align:center;font-family:Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:.04em}
+@media(max-width:760px){.sheet{width:100%;min-height:0;margin:0;padding:16px 12px}.hd h1{font-size:18px}.sig{gap:12px;margin-top:40px}.sig div{width:50%}}
 @media print{body{background:#fff}.sheet{margin:0;width:auto;min-height:0;padding:0}.np{display:none}@page{size:A4;margin:14mm}}
 </style></head>
 <body><form id="f" runat="server">

@@ -42,7 +42,19 @@ public partial class TenderActionPage : Page
         return _t != null;
     }
 
-    void ShowErr(string m) { litMsg.Text = "<div class=\"alert err\">" + HttpUtility.HtmlEncode(m) + "</div>"; }
+    void ShowErr(string m)
+    {
+        if (m == "BOQ documents must be attached to the tender.")
+        {
+            pnlBoqUpload.Visible = true;
+            litMsg.Text = "<div class=\"alert err\">" + HttpUtility.HtmlEncode(m) +
+                " <a href=\"#boq-upload\">Go to the BOQ upload field</a>.</div>";
+            ClientScript.RegisterStartupScript(GetType(), "focusBoqUpload",
+                "window.location.hash='boq-upload';setTimeout(function(){var f=document.getElementById('" + fuBoq.ClientID + "');if(f)f.focus();},0);", true);
+            return;
+        }
+        litMsg.Text = "<div class=\"alert err\">" + HttpUtility.HtmlEncode(m) + "</div>";
+    }
     void Done(string m)
     {
         Session["Flash"] = "<div class=\"alert ok\">" + HttpUtility.HtmlEncode(m) + "</div>";
@@ -69,6 +81,8 @@ public partial class TenderActionPage : Page
         pnlJeFin.Visible = je && _status == "JE_FIN_ENTRY";
         pnlAudit.Visible = role == "AUDIT" && _status == "CHIEF_AUDIT_APPROVAL";
         pnlWo.Visible = je && _status == "READY_FOR_WO";
+        pnlBoqUpload.Visible = pnlWo.Visible &&
+            Convert.ToInt32(DbHelper.Scalar("SELECT COUNT(*) FROM TenderDocuments WHERE TenderId=@id AND DocCategory='BOQ'", DbHelper.P("@id", _id))) == 0;
         pnlExtension.Visible = kk && !_t.IsNull("PublishDate") &&
             (_status == "JE_TECH_VERIFICATION" || _status == "KAKSH_SCRUTINY" || _status == "SHORTFALL_ACTIVE" || _status == "SAMITY_FIN_APPROVAL");
         pnlAwarded.Visible = _status == "AWARDED" && (je || role == "AUDIT");
@@ -409,6 +423,22 @@ public partial class TenderActionPage : Page
                 if (w != null) DbHelper.InsertDoc(c, tx, _id, "WORK_ORDER", w);
                 if (a != null) DbHelper.InsertDoc(c, tx, _id, "AGREEMENT", a);
             })) Done("Tender awarded. You can now generate the Work Order & Tender Agreement (PDF).");
+    }
+
+    protected void btnUploadBoq_Click(object s, EventArgs e)
+    {
+        if (!Ready("JE") || !Stage("READY_FOR_WO")) return;
+        if (Convert.ToInt32(DbHelper.Scalar("SELECT COUNT(*) FROM TenderDocuments WHERE TenderId=@id AND DocCategory='BOQ'", DbHelper.P("@id", _id))) > 0)
+        {
+            ShowErr("A BOQ document is already attached. Reload this tender to see its documents.");
+            return;
+        }
+        UpFile up;
+        if (!Up(fuBoq, DbHelper.DocExts, out up)) return;
+        if (up == null) { ShowErr("Select the BOQ file to upload."); return; }
+        if (Transition("READY_FOR_WO", "JE", "READY_FOR_WO", "BOQ Document Attached", "Required BOQ document uploaded.", H(up),
+            (c, tx) => DbHelper.InsertDoc(c, tx, _id, "BOQ", up)))
+            Done("BOQ document attached to this tender.");
     }
 
     // ================= KAKSH: extension / corrigendum =================

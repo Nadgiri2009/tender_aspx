@@ -84,8 +84,18 @@
        <asp:Button ID="btnAuditObj" runat="server" Text="Raise Audit Objection" CssClass="btn danger" OnClick="btnAuditObj_Click" /></div>
 </asp:Panel>
 
+<asp:Panel ID="pnlBoqUpload" runat="server" Visible="false" CssClass="card action boq-upload">
+  <div id="boq-upload"></div>
+  <h3>Attach the Required BOQ</h3>
+  <p class="hint">A BOQ document is required before this tender can be awarded. Attach it here to this tender; no new tender will be created.</p>
+  <label class="lbl">BOQ Document <span class="req">*</span></label><asp:FileUpload ID="fuBoq" runat="server" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png" />
+  <div><asp:Button ID="btnUploadBoq" runat="server" Text="Upload BOQ to This Tender" CssClass="btn ok" OnClick="btnUploadBoq_Click" /></div>
+</asp:Panel>
+
 <asp:Panel ID="pnlWo" runat="server" Visible="false" CssClass="card action">
   <h3>Work Order &amp; Agreement Completion (JE)</h3>
+  <a class="btn sec" target="_blank" rel="noopener" href="WorkOrderPdf.aspx?id=<%: Request.QueryString["id"] %>&amp;sample=1" style="display:inline-block;text-decoration:none">Preview Sample Work Order &amp; Agreement</a>
+  <p class="hint">Demonstration preview only; it is not an issued work order or a valid agreement.</p>
   <asp:CheckBox ID="chkPbg" runat="server" Text=" PBG / Security Deposit verified" /><br />
   <label class="lbl">PBG / SD Details <span class="req">*</span></label><asp:TextBox ID="txtPbg" runat="server" MaxLength="200" CssClass="in" />
   <asp:CheckBox ID="chkWo" runat="server" Text=" Work Order issued" /><br />
@@ -110,21 +120,21 @@
 
 <div class="card"><h3>Documents</h3>
 <asp:Repeater ID="rptDocs" runat="server">
-  <HeaderTemplate><table class="grid"><tr><th>S.No.</th><th>Category</th><th>File</th><th>Size</th><th>Uploaded By</th><th>Uploaded At</th><th>SHA-256</th><th></th></tr></HeaderTemplate>
+  <HeaderTemplate><div class="table-scroll"><table class="grid"><tr><th>S.No.</th><th>Category</th><th>File</th><th>Size</th><th>Uploaded By</th><th>Uploaded At</th><th>SHA-256</th><th></th></tr></HeaderTemplate>
   <ItemTemplate><tr><td><%# Container.ItemIndex + 1 %></td><td><%#: Eval("DocCategory") %></td><td><%#: Eval("OriginalFileName") %></td><td><%# Convert.ToInt64(Eval("FileSizeBytes")) / 1024 %> KB</td>
     <td><%#: Eval("UploaderName") %></td><td><%# Convert.ToDateTime(Eval("UploadedAt")).ToString("dd-MMM-yyyy HH:mm") %></td><td><%#: DbHelper.Short(Eval("Sha256Hash")) %></td>
     <td><a class="lnk" href="DownloadDoc.ashx?docId=<%# Eval("DocId") %>">Download</a></td></tr></ItemTemplate>
-  <FooterTemplate></table></FooterTemplate>
+  <FooterTemplate></table></div></FooterTemplate>
 </asp:Repeater>
 <asp:Literal ID="litNoDocs" runat="server" /></div>
 
 <div class="card"><h3>Immutable Audit Trail</h3>
 <asp:Repeater ID="rptAudit" runat="server">
-  <HeaderTemplate><table class="grid"><tr><th>S.No.</th><th>When</th><th>Action</th><th>Stage</th><th>By</th><th>Remarks</th><th>IP</th><th>Doc Hash</th></tr></HeaderTemplate>
+  <HeaderTemplate><div class="table-scroll"><table class="grid"><tr><th>S.No.</th><th>When</th><th>Action</th><th>Stage</th><th>By</th><th>Remarks</th><th>IP</th><th>Doc Hash</th></tr></HeaderTemplate>
   <ItemTemplate><tr><td><%# Container.ItemIndex + 1 %></td><td><%# Convert.ToDateTime(Eval("LoggedAt")).ToString("dd-MMM-yyyy HH:mm") %></td><td><%#: Eval("ActionTitle") %></td>
     <td><%#: Eval("FromStatus") == DBNull.Value ? "—" : DbHelper.StatusLabel((string)Eval("FromStatus")) %> &rarr; <%#: DbHelper.StatusLabel((string)Eval("ToStatus")) %></td>
     <td><%#: Eval("ActorName") %> (<%#: Eval("ActorRole") %>)</td><td><%#: Eval("Remarks") %></td><td><%#: Eval("IpAddress") %></td><td><%#: DbHelper.Short(Eval("DocumentHash")) %></td></tr></ItemTemplate>
-  <FooterTemplate></table></FooterTemplate>
+  <FooterTemplate></table></div></FooterTemplate>
 </asp:Repeater></div>
 <p><a class="lnk" href="Dashboard.aspx">&laquo; Back to Dashboard</a></p>
 </asp:Content>
