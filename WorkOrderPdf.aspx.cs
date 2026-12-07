@@ -39,7 +39,9 @@ public partial class WorkOrderPdfPage : Page
         }
 
         StringBuilder sb = new StringBuilder();
-        sb.Append("<div class='hd'><h1>SOLAPUR MUNICIPAL CORPORATION</h1><h2>Work Order &amp; Tender Agreement</h2></div>");
+        string logoUrl = HttpUtility.HtmlAttributeEncode(ResolveUrl("~/SMC.png"));
+        sb.Append("<div class='hd'><img class='hd-logo' src='").Append(logoUrl)
+            .Append("' alt='Solapur Municipal Corporation emblem' /><h1>SOLAPUR MUNICIPAL CORPORATION</h1><h2>Work Order &amp; Tender Agreement</h2></div>");
         if (samplePreview)
             sb.Append("<div class='sample-banner'>SAMPLE - DEMONSTRATION ONLY - NOT VALID FOR EXECUTION</div>");
         sb.Append("<table>");

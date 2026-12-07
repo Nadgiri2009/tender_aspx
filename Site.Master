@@ -5,7 +5,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SMC Tender Management Portal</title>
-    <link href="~/Content/site.css?v=responsive-navigation" rel="stylesheet" runat="server" />
+    <link rel="icon" type="image/png" href="~/SMC.png" runat="server" />
+    <link href="~/Content/site.css?v=smc-logo" rel="stylesheet" runat="server" />
     <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
 </head>
 <body>
@@ -13,7 +14,7 @@
     <asp:Panel ID="pnlPublicHeader" runat="server">
         <header class="topbar public-topbar">
             <a class="brand" href="~/Default.aspx" runat="server">
-                <span class="brand-mark">SMC</span>
+                <img class="brand-logo" src="~/SMC.png" alt="Solapur Municipal Corporation emblem" runat="server" />
                 <span>Solapur Municipal Corporation<small>Tender Management Portal</small></span>
             </a>
             <button type="button" class="sidebar-toggle public-nav-toggle" id="publicNavToggle" aria-label="Open navigation" aria-controls="publicPrimaryNav" aria-expanded="false">
@@ -47,7 +48,7 @@
                 <span></span><span></span><span></span>
             </button>
             <a class="brand" href="~/Default.aspx" runat="server">
-                <span class="brand-mark">SMC</span>
+                <img class="brand-logo" src="~/SMC.png" alt="Solapur Municipal Corporation emblem" runat="server" />
                 <span>Solapur Municipal Corporation<small>Tender Management Portal</small></span>
             </a>
             <asp:Panel ID="pnlUser" runat="server" CssClass="topbar-user" Visible="false">
