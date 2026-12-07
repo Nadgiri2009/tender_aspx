@@ -1,0 +1,134 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Site.Master.cs" Inherits="SiteMaster" %>
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SMC Tender Management Portal</title>
+    <link href="~/Content/site.css?v=20261207" rel="stylesheet" runat="server" />
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+</head>
+<body>
+<form id="form1" runat="server">
+    <asp:Panel ID="pnlPublicHeader" runat="server">
+        <header class="topbar public-topbar">
+            <a class="brand" href="~/Default.aspx" runat="server">
+                <span class="brand-mark">SMC</span>
+                <span>Solapur Municipal Corporation<small>Tender Management Portal</small></span>
+            </a>
+            <nav class="nav" aria-label="Primary navigation">
+                <a href="~/Default.aspx" runat="server">Home</a>
+                <a href="~/Default.aspx#public-dashboard" runat="server">Public Dashboard</a>
+                <asp:HyperLink ID="lnkBidderRegister" runat="server" NavigateUrl="~/ApplicantRegister.aspx" Text="Bidder Registration" />
+                <asp:HyperLink ID="lnkBidderLogin" runat="server" NavigateUrl="~/ApplicantLogin.aspx" Text="Bidder Sign In" />
+                <asp:Panel ID="pnlLoggedTopNav" runat="server" CssClass="nav-auth" Visible="false">
+                    <a href="~/Dashboard.aspx" runat="server">Dashboard</a>
+                    <asp:HyperLink ID="lnkCreatePublic" runat="server" NavigateUrl="~/CreateTender.aspx" Text="Create Tender" Visible="false" />
+                    <a href="~/AwardedArchive.aspx" runat="server">Awarded Archive</a>
+                    <span class="userbadge"><asp:Literal ID="litPublicUser" runat="server" /></span>
+                    <a class="nav-login" href="~/Logout.aspx" runat="server">Logout</a>
+                </asp:Panel>
+                <asp:Panel ID="pnlApplicantNav" runat="server" CssClass="nav-auth" Visible="false">
+                    <a href="~/ApplicantDashboard.aspx" runat="server">My Bids</a>
+                    <asp:Literal ID="litApplicant" runat="server" />
+                    <a class="nav-login" href="~/ApplicantLogout.aspx" runat="server">Sign out</a>
+                </asp:Panel>
+                <asp:HyperLink ID="lnkPortalLogin" runat="server" CssClass="nav-login" NavigateUrl="~/Login.aspx" Text="Portal Login" />
+            </nav>
+        </header>
+    </asp:Panel>
+    <asp:Panel ID="pnlStaffHeader" runat="server" Visible="false">
+        <header class="topbar staff-topbar">
+            <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation" aria-controls="appSidebar" aria-expanded="true">
+                <span></span><span></span><span></span>
+            </button>
+            <a class="brand" href="~/Default.aspx" runat="server">
+                <span class="brand-mark">SMC</span>
+                <span>Solapur Municipal Corporation<small>Tender Management Portal</small></span>
+            </a>
+            <asp:Panel ID="pnlUser" runat="server" CssClass="topbar-user" Visible="false">
+                <asp:Literal ID="litUser" runat="server" />
+            </asp:Panel>
+        </header>
+    </asp:Panel>
+    <asp:Panel ID="pnlAppLayout" runat="server" CssClass="app-layout no-sidebar">
+        <asp:Panel ID="pnlSidebar" runat="server" Visible="false">
+            <aside class="sidebar" id="appSidebar" aria-label="Main navigation">
+                <nav class="sidebar-nav">
+                    <a class="side-link" href="~/Default.aspx" runat="server">Home</a>
+                    <a class="side-link" href="~/Default.aspx#public-dashboard" runat="server">Public Dashboard</a>
+                    <asp:Panel ID="pnlStaffNav" runat="server" Visible="false">
+                        <div class="sidebar-divider">Tender Workflow</div>
+                        <a class="side-link" href="~/Dashboard.aspx" runat="server">Dashboard</a>
+                        <asp:HyperLink ID="lnkCreate" runat="server" CssClass="side-link" NavigateUrl="~/CreateTender.aspx" Text="Create Tender" Visible="false" />
+                        <a class="side-link" href="~/AwardedArchive.aspx" runat="server">Awarded Archive</a>
+
+                        <div class="sidebar-divider">Administration</div>
+                        <button type="button" class="side-link sidebar-dropdown-toggle" id="masterDataToggle" aria-expanded="false" aria-controls="masterDataMenu">
+                            <span>Master Data</span><span class="sidebar-chevron" aria-hidden="true"></span>
+                        </button>
+                        <div class="sidebar-subnav" id="masterDataMenu" hidden="hidden">
+                            <asp:HyperLink runat="server" CssClass="side-link" NavigateUrl="~/MasterData.aspx?view=Designation" Text="Designation" />
+                            <asp:HyperLink runat="server" CssClass="side-link" NavigateUrl="~/MasterData.aspx?view=Departments" Text="Departments" />
+                            <asp:HyperLink runat="server" CssClass="side-link" NavigateUrl="~/MasterData.aspx?view=Users" Text="Users" />
+                            <asp:HyperLink runat="server" CssClass="side-link" NavigateUrl="~/MasterData.aspx?view=Roles" Text="Roles" />
+                            <asp:HyperLink runat="server" CssClass="side-link" NavigateUrl="~/MasterData.aspx?view=TenderCategory" Text="Tender Category" />
+                            <asp:HyperLink runat="server" CssClass="side-link" NavigateUrl="~/MasterData.aspx?view=TenderMethod" Text="Tender Method" />
+                            <asp:HyperLink runat="server" CssClass="side-link" NavigateUrl="~/AuditReport.aspx" Text="Audit Report" />
+                        </div>
+                    </asp:Panel>
+                    <asp:HyperLink ID="lnkStaffLogout" runat="server" CssClass="side-link" NavigateUrl="~/Logout.aspx" Text="Logout" Visible="false" />
+                </nav>
+            </aside>
+        </asp:Panel>
+        <div class="app-main">
+            <main class="wrap"><asp:ContentPlaceHolder ID="MainContent" runat="server" /></main>
+            <footer class="site-footer">
+                <div>
+                    <strong>SMC Tender Management Portal</strong>
+                    <span>Transparent tender lifecycle information for Solapur Municipal Corporation.</span>
+                </div>
+                <span>&copy; <%: DateTime.Now.Year %> Solapur Municipal Corporation</span>
+            </footer>
+        </div>
+    </asp:Panel>
+</form>
+<script type="text/javascript">
+(function () {
+    var body = document.body;
+    var sidebarToggle = document.getElementById("sidebarToggle");
+    var masterToggle = document.getElementById("masterDataToggle");
+    var masterMenu = document.getElementById("masterDataMenu");
+    var isMobile = function () { return window.matchMedia("(max-width: 760px)").matches; };
+    if (sidebarToggle) sidebarToggle.addEventListener("click", function () {
+        var open = isMobile() ? body.classList.toggle("sidebar-open") : body.classList.toggle("sidebar-collapsed");
+        sidebarToggle.setAttribute("aria-expanded", String(isMobile() ? open : !open));
+    });
+    if (masterToggle && masterMenu) masterToggle.addEventListener("click", function () {
+        var open = masterMenu.hidden;
+        masterMenu.hidden = !open;
+        masterToggle.setAttribute("aria-expanded", String(open));
+    });
+    var current = window.location.pathname.toLowerCase();
+    var currentView = new URLSearchParams(window.location.search).get("view");
+    var links = document.querySelectorAll(".sidebar-nav a.side-link");
+    for (var i = 0; i < links.length; i++) {
+        var href = new URL(links[i].href, window.location.href);
+        var active = href.pathname.toLowerCase() === current &&
+            (currentView ? href.searchParams.get("view") === currentView :
+                !href.searchParams.has("view") && href.hash === window.location.hash);
+        if (active) {
+            links[i].classList.add("active");
+            if (masterMenu && masterMenu.contains(links[i])) {
+                masterMenu.hidden = false;
+                if (masterToggle) masterToggle.setAttribute("aria-expanded", "true");
+            }
+        }
+    }
+    window.addEventListener("resize", function () {
+        if (!isMobile()) body.classList.remove("sidebar-open");
+    });
+})();
+</script>
+</body>
+</html>
