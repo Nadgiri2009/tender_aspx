@@ -31,15 +31,11 @@ public partial class CreateTenderPage : Page
             ddlWorkType.DataTextField = "WorkTypeName"; ddlWorkType.DataValueField = "WorkTypeCode"; ddlWorkType.DataBind();
             ddlWorkType.Items.Insert(0, new ListItem("-- Select --", ""));
             ddlTenderMethod.Items.Add(new ListItem("-- Select --", ""));
-            ddlTenderMethod.Items.Add(new ListItem("Open e-Tender", "OPEN_E_TENDER"));
-            ddlTenderMethod.Items.Add(new ListItem("Limited Tender", "LIMITED"));
-            ddlTenderMethod.Items.Add(new ListItem("Single Tender", "SINGLE"));
-            ddlTenderMethod.Items.Add(new ListItem("Request for Quotation", "RFQ"));
+            foreach (TenderMasterOption option in TenderMasterOptions.Methods)
+                ddlTenderMethod.Items.Add(new ListItem(option.Name, option.Code));
             ddlTenderCategory.Items.Add(new ListItem("-- Select --", ""));
-            ddlTenderCategory.Items.Add(new ListItem("Works", "WORKS"));
-            ddlTenderCategory.Items.Add(new ListItem("Goods", "GOODS"));
-            ddlTenderCategory.Items.Add(new ListItem("Services", "SERVICES"));
-            ddlTenderCategory.Items.Add(new ListItem("Consultancy", "CONSULTANCY"));
+            foreach (TenderMasterOption option in TenderMasterOptions.Categories)
+                ddlTenderCategory.Items.Add(new ListItem(option.Name, option.Code));
             ddlFinancialYear.Items.Add(new ListItem("-- Select --", ""));
             int currentYear = DateTime.Now.Month >= 4 ? DateTime.Now.Year : DateTime.Now.Year - 1;
             for (int year = currentYear - 1; year <= currentYear + 3; year++)
