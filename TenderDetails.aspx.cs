@@ -18,10 +18,11 @@ public partial class TenderDetailsPage : Page
         }
 
         DataTable data = DbHelper.Query(
-            "SELECT t.TenderId,t.TenderNo,t.Title,t.Description,t.EstimatedCost,t.TenderMethod,t.TenderCategory," +
-            "t.FinancialYear,t.AdditionalConditions,t.TermsAndConditions,t.PublishDate,t.PreBidDate,t.BidCloseDate," +
-            "t.StatusCode,d.DeptName AS DepartmentName,t.LocationName,t.BudgetInformation,t.TsAaNumber,t.TechnicalAuthority,t.SanctionDate " +
-            "FROM dbo.Tenders t JOIN dbo.Departments d ON d.DeptId=t.DepartmentId WHERE t.TenderId=@id",
+            "SELECT t.TenderId,t.TenderNo,t.Title,COALESCE(w.WorkTypeName,t.WorkType) AS WorkTypeName,t.Description,t.EstimatedCost,t.TenderMethod,t.TenderCategory," +
+            "t.FinancialYear,t.AdditionalConditions,t.TermsAndConditions,t.PublishDate,t.PreBidDate,t.BidCloseDate,t.TechBidOpenDate,t.ExtensionDate,t.MahaTendersRefNo," +
+            "t.StatusCode,t.IsPreBidRequired,d.DeptName AS DepartmentName,t.LocationName,t.GisPointCount,t.StartLat,t.StartLng,t.EndLat,t.EndLng,t.ThirdLat,t.ThirdLng," +
+            "t.AdministrationApproved,t.TechnicalSanctionApproved,t.GeneralBodyApproved,t.DpdcApproved,t.BudgetInformation,t.BudgetHead,t.TsAaNumber,t.TechnicalAuthority,t.SanctionDate " +
+            "FROM dbo.Tenders t JOIN dbo.Departments d ON d.DeptId=t.DepartmentId LEFT JOIN dbo.WorkTypes w ON w.WorkTypeCode=t.WorkType WHERE t.TenderId=@id",
             DbHelper.P("@id", id));
         if (data.Rows.Count == 0)
         {
@@ -52,13 +53,32 @@ public partial class TenderDetailsPage : Page
         sb.Append("</div><div class='detail-grid'>");
         AddDetail(sb, "Estimated value", "&#8377;" + Convert.ToDecimal(row["EstimatedCost"]).ToString("N2", CultureInfo.InvariantCulture), true);
         AddDetail(sb, "Department", Convert.ToString(row["DepartmentName"]));
+        AddDetail(sb, "Work type", Value(row, "WorkTypeName"));
         AddDetail(sb, "Tender method", Value(row, "TenderMethod"));
         AddDetail(sb, "Category", Value(row, "TenderCategory"));
         AddDetail(sb, "Financial year", Value(row, "FinancialYear"));
+        AddDetail(sb, "Pre-bid meeting required", Convert.ToBoolean(row["IsPreBidRequired"]) ? "Yes" : "No");
         AddDetail(sb, "Published", DateValue(row, "PublishDate"));
         AddDetail(sb, "Pre-bid meeting", DateValue(row, "PreBidDate"));
         AddDetail(sb, "Bid submission deadline", DateValue(row, "BidCloseDate"));
+        AddDetail(sb, "Technical bid opening", DateValue(row, "TechBidOpenDate"));
+        AddDetail(sb, "Extension date", DateValue(row, "ExtensionDate"));
+        AddDetail(sb, "MahaTenders reference", Value(row, "MahaTendersRefNo"));
         AddDetail(sb, "Location", Value(row, "LocationName"));
+        AddDetail(sb, "GIS route points", row.IsNull("GisPointCount") ? "\u2014" : Convert.ToString(row["GisPointCount"]));
+        AddDetail(sb, "Point 1 (Lat, Lng)", Coordinates(row, "StartLat", "StartLng"));
+        AddDetail(sb, "Point 2 (Lat, Lng)", Coordinates(row, "EndLat", "EndLng"));
+        if (!row.IsNull("ThirdLat") && !row.IsNull("ThirdLng"))
+            AddDetail(sb, "Point 3 (Lat, Lng)", Coordinates(row, "ThirdLat", "ThirdLng"));
+        AddDetail(sb, "Administration", ApprovalValue(row, "AdministrationApproved"));
+        AddDetail(sb, "Technical sanction", ApprovalValue(row, "TechnicalSanctionApproved"));
+        AddDetail(sb, "General body", ApprovalValue(row, "GeneralBodyApproved"));
+        AddDetail(sb, "DPDC", ApprovalValue(row, "DpdcApproved"));
+        AddDetail(sb, "Budget information", Value(row, "BudgetInformation"));
+        AddDetail(sb, "Budget head", Value(row, "BudgetHead"));
+        AddDetail(sb, "Technical sanction number", Value(row, "TsAaNumber"));
+        AddDetail(sb, "Sanctioning authority", Value(row, "TechnicalAuthority"));
+        AddDetail(sb, "Sanction date", DateOnlyValue(row, "SanctionDate"));
         AddDetail(sb, "Status", DbHelper.StatusLabel(Convert.ToString(row["StatusCode"])));
         sb.Append("</div>");
         AddText(sb, "Project description", Value(row, "Description"));
@@ -75,7 +95,24 @@ public partial class TenderDetailsPage : Page
 
     static string DateValue(DataRow row, string column)
     {
+        return row[column] == DBNull.Value ? "\u2014" : Convert.ToDateTime(row[column]).ToString("dd MMM yyyy, hh:mm tt");
+    }
+
+    static string DateOnlyValue(DataRow row, string column)
+    {
         return row[column] == DBNull.Value ? "\u2014" : Convert.ToDateTime(row[column]).ToString("dd MMM yyyy");
+    }
+
+    static string Coordinates(DataRow row, string latitudeColumn, string longitudeColumn)
+    {
+        if (row.IsNull(latitudeColumn) || row.IsNull(longitudeColumn)) return "\u2014";
+        return Convert.ToDecimal(row[latitudeColumn]).ToString("0.000000", CultureInfo.InvariantCulture) + ", " +
+            Convert.ToDecimal(row[longitudeColumn]).ToString("0.000000", CultureInfo.InvariantCulture);
+    }
+
+    static string ApprovalValue(DataRow row, string column)
+    {
+        return Convert.ToBoolean(row[column]) ? "Approved" : "Pending";
     }
 
     static void AddDetail(StringBuilder sb, string label, string value)

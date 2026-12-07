@@ -74,7 +74,9 @@ public partial class PublicHomePage : Page
                 bool open = bidClose.HasValue && bidClose.Value > DateTime.Now &&
                     !string.Equals(Convert.ToString(row["StatusCode"]), "AWARDED", StringComparison.OrdinalIgnoreCase);
                 string viewUrl = "TenderDetails.aspx?id=" + tenderId;
-                string applyUrl = "SubmitBid.aspx?tenderId=" + tenderId;
+                string applyUrl = Session["ApplicantId"] != null
+                    ? "SubmitBid.aspx?tenderId=" + tenderId
+                    : "ApplicantLogin.aspx?tenderId=" + tenderId;
                 sb.Append("<tr>");
                 sb.Append("<td>" + serial + "</td>");
                 sb.Append("<td><strong>" + HttpUtility.HtmlEncode(Convert.ToString(row["TenderNo"])) + "</strong></td>");
