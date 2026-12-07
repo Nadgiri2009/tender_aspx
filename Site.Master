@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SMC Tender Management Portal</title>
-    <link href="~/Content/site.css?v=20261207-responsive" rel="stylesheet" runat="server" />
+    <link href="~/Content/site.css?v=responsive-navigation" rel="stylesheet" runat="server" />
     <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
 </head>
 <body>
@@ -16,7 +16,11 @@
                 <span class="brand-mark">SMC</span>
                 <span>Solapur Municipal Corporation<small>Tender Management Portal</small></span>
             </a>
-            <nav class="nav" aria-label="Primary navigation">
+            <button type="button" class="sidebar-toggle public-nav-toggle" id="publicNavToggle" aria-label="Open navigation" aria-controls="publicPrimaryNav" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <nav class="nav" id="publicPrimaryNav" aria-label="Primary navigation">
+                <button type="button" class="sidebar-close public-nav-close" id="publicNavClose" aria-label="Close navigation">&times;</button>
                 <a href="~/Default.aspx" runat="server">Home</a>
                 <a href="~/Default.aspx#public-dashboard" runat="server">Public Dashboard</a>
                 <asp:HyperLink ID="lnkBidderRegister" runat="server" NavigateUrl="~/ApplicantRegister.aspx" Text="Bidder Registration" />
@@ -54,6 +58,7 @@
     <asp:Panel ID="pnlAppLayout" runat="server" CssClass="app-layout no-sidebar">
         <asp:Panel ID="pnlSidebar" runat="server" Visible="false">
             <aside class="sidebar" id="appSidebar" aria-label="Main navigation">
+                <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close navigation">&times;</button>
                 <nav class="sidebar-nav">
                     <a class="side-link" href="~/Default.aspx" runat="server">Home</a>
                     <a class="side-link" href="~/Default.aspx#public-dashboard" runat="server">Public Dashboard</a>
@@ -97,13 +102,69 @@
 (function () {
     var body = document.body;
     var sidebarToggle = document.getElementById("sidebarToggle");
+    var sidebarClose = document.getElementById("sidebarClose");
+    var sidebar = document.getElementById("appSidebar");
     var masterToggle = document.getElementById("masterDataToggle");
     var masterMenu = document.getElementById("masterDataMenu");
-    var isMobile = function () { return window.matchMedia("(max-width: 760px)").matches; };
+    var publicToggle = document.getElementById("publicNavToggle");
+    var publicClose = document.getElementById("publicNavClose");
+    var publicMenu = document.getElementById("publicPrimaryNav");
+    var mobileQuery = window.matchMedia("(max-width: 900px)");
+    var isMobile = function () { return mobileQuery.matches; };
+
+    function closeSidebar() {
+        if (sidebar && sidebar.contains(document.activeElement) && document.activeElement.blur)
+            document.activeElement.blur();
+        body.classList.remove("sidebar-open");
+        if (sidebar) sidebar.setAttribute("aria-hidden", String(isMobile()));
+        if (sidebarToggle) sidebarToggle.setAttribute("aria-expanded", "false");
+    }
+
+    function closePublicMenu() {
+        body.classList.remove("public-nav-open");
+        if (publicToggle) publicToggle.setAttribute("aria-expanded", "false");
+    }
+
     if (sidebarToggle) sidebarToggle.addEventListener("click", function () {
-        var open = isMobile() ? body.classList.toggle("sidebar-open") : body.classList.toggle("sidebar-collapsed");
-        sidebarToggle.setAttribute("aria-expanded", String(isMobile() ? open : !open));
+        if (isMobile()) {
+            var open = body.classList.toggle("sidebar-open");
+            if (sidebar) sidebar.setAttribute("aria-hidden", String(!open));
+            sidebarToggle.setAttribute("aria-expanded", String(open));
+            if (open && sidebarClose) sidebarClose.focus();
+        } else {
+            var collapsed = body.classList.toggle("sidebar-collapsed");
+            if (sidebar) sidebar.setAttribute("aria-hidden", String(collapsed));
+            sidebarToggle.setAttribute("aria-expanded", String(!collapsed));
+        }
     });
+    if (sidebarClose) sidebarClose.addEventListener("click", function () {
+        closeSidebar();
+        if (sidebarToggle) sidebarToggle.focus();
+    });
+    var sideLinks = document.querySelectorAll(".sidebar-nav a.side-link");
+    for (var s = 0; s < sideLinks.length; s++) {
+        sideLinks[s].addEventListener("click", function () {
+            if (isMobile()) closeSidebar();
+        });
+    }
+    if (publicToggle && publicMenu) publicToggle.addEventListener("click", function () {
+        var open = !body.classList.contains("public-nav-open");
+        body.classList.toggle("public-nav-open", open);
+        publicToggle.setAttribute("aria-expanded", String(open));
+        if (open && publicClose) publicClose.focus();
+    });
+    if (publicClose) publicClose.addEventListener("click", function () {
+        closePublicMenu();
+        if (publicToggle) publicToggle.focus();
+    });
+    if (publicMenu) {
+        var publicLinks = publicMenu.querySelectorAll("a");
+        for (var p = 0; p < publicLinks.length; p++) {
+            publicLinks[p].addEventListener("click", function () {
+                if (isMobile()) closePublicMenu();
+            });
+        }
+    }
     if (masterToggle && masterMenu) masterToggle.addEventListener("click", function () {
         var open = masterMenu.hidden;
         masterMenu.hidden = !open;
@@ -125,8 +186,22 @@
             }
         }
     }
+    var lastMobile = null;
+    function syncResponsiveNavigation() {
+        var mobile = isMobile();
+        if (mobile === lastMobile) return;
+        lastMobile = mobile;
+        closeSidebar();
+        closePublicMenu();
+        if (mobile) body.classList.remove("sidebar-collapsed");
+        if (sidebar) sidebar.setAttribute("aria-hidden", String(mobile));
+        if (sidebarToggle) sidebarToggle.setAttribute("aria-expanded", String(!mobile && !body.classList.contains("sidebar-collapsed")));
+    }
+    syncResponsiveNavigation();
+    var resizeFrame = 0;
     window.addEventListener("resize", function () {
-        if (!isMobile()) body.classList.remove("sidebar-open");
+        if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
+        resizeFrame = window.requestAnimationFrame(syncResponsiveNavigation);
     });
 })();
 </script>

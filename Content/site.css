@@ -195,3 +195,39 @@ table.kv td{overflow-wrap:anywhere}
   .audit-actions .form-field:last-child{grid-column:auto}
   .detail-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+.public-nav-toggle{display:none}
+.sidebar-close{display:none}
+.nav[hidden]{display:none!important}
+body.sidebar-open,body.public-nav-open{overflow:hidden;overscroll-behavior:none}
+
+@media(max-width:900px){
+  .staff-topbar,.public-topbar{display:flex;align-items:center;flex-wrap:nowrap;gap:12px}
+  .staff-topbar .brand,.public-topbar .brand{min-width:0;max-width:none;flex:1}
+  .staff-topbar .topbar-user{display:none}
+  .app-layout{display:block;min-height:calc(100vh - 64px)}
+  .public-nav-toggle{display:grid}
+  .public-topbar .nav{
+    position:fixed;inset:0;z-index:1000;width:100vw;height:100vh;height:100dvh;
+    margin:0;padding:calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+    display:none;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:5px;
+    overflow-y:auto;overscroll-behavior:contain;background:#102a45;color:#dce7f2
+  }
+  body.public-nav-open .public-topbar .nav{display:flex!important}
+  .public-nav-close{display:flex;align-self:flex-end;margin:0 0 8px}
+  .public-topbar .nav>a,.public-topbar .nav-auth>a{
+    display:flex;width:100%;padding:14px 12px;border-radius:9px;color:#dce7f2
+  }
+  .public-topbar .nav .nav-auth{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%}
+  .public-topbar .nav .nav-auth .userbadge{margin:4px 0;padding:12px;background:#1c4268;color:#fff}
+  .sidebar{
+    position:fixed;inset:0;z-index:1000;width:100vw;max-width:none;height:100vh;height:100dvh;
+    padding:calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+    overflow-y:auto;overscroll-behavior:contain;transform:translateX(-100%);visibility:hidden;
+    transition:transform .22s ease,visibility 0s linear .22s;box-shadow:none
+  }
+  body.sidebar-open .sidebar{transform:translateX(0);visibility:visible;transition:transform .22s ease}
+  body.sidebar-collapsed .sidebar{display:block}
+  .sidebar-close{display:flex;width:44px;height:44px;align-items:center;justify-content:center;margin:0 0 8px auto;border:1px solid rgba(220,231,242,.3);border-radius:10px;background:#1c4268;color:#fff;font:inherit;font-size:30px;line-height:1;cursor:pointer}
+  .sidebar-close:hover{background:#28577f}
+}
