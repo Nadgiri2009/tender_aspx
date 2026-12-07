@@ -21,6 +21,9 @@ public partial class SiteMaster : MasterPage
         pnlSidebar.Visible = staffLayout;
         pnlAppLayout.CssClass = staffLayout ? "app-layout" : "app-layout no-sidebar";
         pnlStaffNav.Visible = staffLayout;
+        pnlMasterDataNav.Visible = staffLayout && DbHelper.Role == "JE";
+        pnlAuditReportNav.Visible = staffLayout && DbHelper.Role != "JE" &&
+            (DbHelper.Role == "KAKSH" || DbHelper.Role == "SAMITY" || DbHelper.Role == "AUDIT");
         pnlApplicantNav.Visible = applicant;
         pnlLoggedTopNav.Visible = logged && homePage;
         lnkBidderRegister.Visible = !applicant;

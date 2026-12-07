@@ -6,7 +6,7 @@ public partial class MasterDataPage : Page
 {
     protected void Page_Load(object sender, EventArgs e)
     {
-        if (!DbHelper.Guard("JE", "KAKSH", "SAMITY", "AUDIT")) return;
+        if (!DbHelper.Guard("JE")) return;
         if (!IsPostBack) BindSelectedView();
     }
 
