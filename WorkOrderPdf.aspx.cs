@@ -54,7 +54,7 @@ public partial class WorkOrderPdfPage : Page
         sb.Append(Row("Accepted Amount (INR)", samplePreview ? "Sample only - amount not finalized" : l1a.ToString("N2")));
         if (!samplePreview && f.Rows.Count > 0)
             sb.Append(Row("Variance vs Estimate", Convert.ToDecimal(f.Rows[0]["VariancePercent"]).ToString("N2") + "%" + (Convert.ToBoolean(f.Rows[0]["AsdRequired"]) ? " (ASD required)" : "")));
-        sb.Append(Row("PBG / Security Deposit", samplePreview ? "Sample placeholder - not verified" : E(r["PbgDetails"])));
+        sb.Append(Row("Tender Agreement", samplePreview ? "Sample placeholder - not executed" : E(r["PbgDetails"])));
         sb.Append(Row("Chief Audit Approval Timestamp", E(auditTs)));
         sb.Append("</table>");
         if (samplePreview)

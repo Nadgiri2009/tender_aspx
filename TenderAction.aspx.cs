@@ -138,7 +138,7 @@ public partial class TenderActionPage : Page
         R(m, "Created By", Convert.ToString(_t["CreatorName"]) + " on " + Fmt(_t["CreatedAt"]));
         if (_status == "AWARDED")
         {
-            R(m, "Work Order No", Convert.ToString(_t["WorkOrderNo"])); R(m, "PBG / SD Details", Convert.ToString(_t["PbgDetails"])); R(m, "Awarded At", Fmt(_t["AwardedAt"]));
+            R(m, "Work Order No", Convert.ToString(_t["WorkOrderNo"])); R(m, "Tender Agreement", Convert.ToString(_t["PbgDetails"])); R(m, "Awarded At", Fmt(_t["AwardedAt"]));
         }
         litMeta.Text = m.Append("</table>").ToString();
 
@@ -409,17 +409,17 @@ public partial class TenderActionPage : Page
     protected void btnAward_Click(object s, EventArgs e)
     {
         if (!Ready("JE") || !Stage("READY_FOR_WO")) return;
-        if (!chkPbg.Checked || !chkWo.Checked || !chkAgr.Checked) { ShowErr("PBG/SD verification, Work Order and Tender Agreement must all be confirmed."); return; }
-        string pbg = txtPbg.Text.Trim(), wo = txtWoNo.Text.Trim();
-        if (pbg.Length == 0 || pbg.Length > 200) { ShowErr("PBG / SD details are required (max 200 characters)."); return; }
+        if (!chkWo.Checked || !chkAgr.Checked) { ShowErr("Work Order and Tender Agreement must both be confirmed."); return; }
+        string agreementDetails = txtPbg.Text.Trim(), wo = txtWoNo.Text.Trim();
+        if (agreementDetails.Length == 0 || agreementDetails.Length > 200) { ShowErr("Tender Agreement details are required (max 200 characters)."); return; }
         if (wo.Length == 0 || wo.Length > 60) { ShowErr("Work Order number is required (max 60 characters)."); return; }
         if (Convert.ToInt32(DbHelper.Scalar("SELECT COUNT(*) FROM TenderDocuments WHERE TenderId=@id AND DocCategory='BOQ'", DbHelper.P("@id", _id))) == 0) { ShowErr("BOQ documents must be attached to the tender."); return; }
         UpFile w, a; if (!Up(fuWo, DbHelper.DocExts, out w)) return; if (!Up(fuAgr, DbHelper.DocExts, out a)) return;
-        if (Transition("READY_FOR_WO", "JE", "AWARDED", "Work Order & Agreement Completed - Tender Awarded", "Work Order No " + wo + ". PBG/SD: " + pbg, H(w) ?? H(a),
+        if (Transition("READY_FOR_WO", "JE", "AWARDED", "Work Order & Agreement Completed - Tender Awarded", "Work Order No" + wo + ". Tender Agreement: " + agreementDetails, H(w) ?? H(a),
             (c, tx) =>
             {
-                DbHelper.Exec(c, tx, "UPDATE Tenders SET PbgVerified=1, PbgDetails=@p, WorkOrderDone=1, TenderAgreementDone=1, WorkOrderNo=@w, AwardedAt=GETDATE() WHERE TenderId=@id",
-                    DbHelper.P("@p", pbg), DbHelper.P("@w", wo), DbHelper.P("@id", _id));
+                DbHelper.Exec(c, tx, "UPDATE Tenders SET PbgDetails=@p, WorkOrderDone=1, TenderAgreementDone=1, WorkOrderNo=@w, AwardedAt=GETDATE() WHERE TenderId=@id",
+                    DbHelper.P("@p", agreementDetails), DbHelper.P("@w", wo), DbHelper.P("@id", _id));
                 if (w != null) DbHelper.InsertDoc(c, tx, _id, "WORK_ORDER", w);
                 if (a != null) DbHelper.InsertDoc(c, tx, _id, "AGREEMENT", a);
             })) Done("Tender awarded. You can now generate the Work Order & Tender Agreement (PDF).");

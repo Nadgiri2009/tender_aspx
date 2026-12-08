@@ -96,11 +96,10 @@
   <h3>Work Order &amp; Agreement Completion (JE)</h3>
   <a class="btn sec" target="_blank" rel="noopener" href="WorkOrderPdf.aspx?id=<%: Request.QueryString["id"] %>&amp;sample=1" style="display:inline-block;text-decoration:none">Preview Sample Work Order &amp; Agreement</a>
   <p class="hint">Demonstration preview only; it is not an issued work order or a valid agreement.</p>
-  <asp:CheckBox ID="chkPbg" runat="server" Text=" PBG / Security Deposit verified" /><br />
-  <label class="lbl">PBG / SD Details <span class="req">*</span></label><asp:TextBox ID="txtPbg" runat="server" MaxLength="200" CssClass="in" />
-  <asp:CheckBox ID="chkWo" runat="server" Text=" Work Order issued" /><br />
-  <label class="lbl">Work Order No <span class="req">*</span></label><asp:TextBox ID="txtWoNo" runat="server" MaxLength="60" CssClass="in" />
-  <asp:CheckBox ID="chkAgr" runat="server" Text=" Tender Agreement executed" /><br />
+  <label class="lbl">Tender Agreement <span class="req">*</span></label><asp:TextBox ID="txtPbg" runat="server" MaxLength="200" CssClass="in" />
+  <asp:CheckBox ID="chkWo" runat="server" Text="Tender Agreement" /><br />
+  <label class="lbl">Work Order No<span class="req">*</span></label><asp:TextBox ID="txtWoNo" runat="server" MaxLength="60" CssClass="in" />
+  <asp:CheckBox ID="chkAgr" runat="server" Text=" Work Order No" /><br />
   <label class="lbl">Work Order Document (optional)</label><asp:FileUpload ID="fuWo" runat="server" />
   <label class="lbl">Agreement Document (optional)</label><asp:FileUpload ID="fuAgr" runat="server" />
   <div><asp:Button ID="btnAward" runat="server" Text="Mark WO &amp; Agreement Done &amp; Award" CssClass="btn ok" OnClick="btnAward_Click" /></div>
