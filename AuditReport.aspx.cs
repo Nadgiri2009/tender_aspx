@@ -99,7 +99,7 @@ public partial class AuditReportPage : Page
         data = DbHelper.Query(
             "SELECT a.LoggedAt, t.TenderNo, " +
             "CASE WHEN t.BidCloseDate IS NULL THEN 'Unscheduled' " +
-            "WHEN t.StatusCode='AWARDED' OR t.BidCloseDate<GETDATE() THEN 'Closed' ELSE 'Open' END AS TenderType, " +
+            "WHEN t.StatusCode='AWARDED' OR CAST(t.BidCloseDate AS date)<CAST(GETDATE() AS date) THEN 'Closed' ELSE 'Open' END AS TenderType, " +
             "a.ActionTitle, a.FromStatus, a.ToStatus, " +
             "ISNULL(u.FullName, 'Unknown') AS ActorName, a.ActorRole, a.Remarks " +
             "FROM dbo.AuditTrailLogs a " +
@@ -108,7 +108,7 @@ public partial class AuditReportPage : Page
             "WHERE (@FromDate IS NULL OR a.LoggedAt>=@FromDate) " +
             "AND (@ToDate IS NULL OR a.LoggedAt<DATEADD(day,1,@ToDate)) " +
             "AND (@TenderType='' OR CASE WHEN t.BidCloseDate IS NULL THEN 'Unscheduled' " +
-            "WHEN t.StatusCode='AWARDED' OR t.BidCloseDate<GETDATE() THEN 'Closed' ELSE 'Open' END=@TenderType) " +
+            "WHEN t.StatusCode='AWARDED' OR CAST(t.BidCloseDate AS date)<CAST(GETDATE() AS date) THEN 'Closed' ELSE 'Open' END=@TenderType) " +
             "ORDER BY a.LoggedAt DESC, a.LogId DESC",
             DbHelper.P("@FromDate", hasFrom ? (object)from.Date : null),
             DbHelper.P("@ToDate", hasTo ? (object)to.Date : null),

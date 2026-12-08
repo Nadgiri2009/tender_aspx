@@ -42,7 +42,7 @@ public partial class TenderSearchPage : Page
         DataTable results = DbHelper.Query(
             "SELECT TOP 100 t.TenderId,t.TenderNo,t.Title,ISNULL(d.DeptName,'') AS DepartmentName,t.StatusCode," +
             "CASE WHEN t.BidCloseDate IS NULL THEN 'Unscheduled' " +
-            "WHEN t.StatusCode='AWARDED' OR t.BidCloseDate<GETDATE() THEN 'Closed' ELSE 'Open' END AS TenderType," +
+            "WHEN t.StatusCode='AWARDED' OR CAST(t.BidCloseDate AS date)<CAST(GETDATE() AS date) THEN 'Closed' ELSE 'Open' END AS TenderType," +
             "t.BidCloseDate FROM dbo.Tenders t LEFT JOIN dbo.Departments d ON d.DeptId=t.DepartmentId " +
             "WHERE (@Scope IS NULL OR t.DepartmentId=@Scope) AND (" +
             "CHARINDEX(@Query,t.TenderNo)>0 OR CHARINDEX(@Query,t.Title)>0 OR " +
