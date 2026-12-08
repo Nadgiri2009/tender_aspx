@@ -34,7 +34,7 @@ public partial class TenderDetailsPage : Page
         DateTime close;
         bool hasClose = row["BidCloseDate"] != DBNull.Value;
         close = hasClose ? Convert.ToDateTime(row["BidCloseDate"]) : DateTime.MinValue;
-        bool open = hasClose && close > DateTime.Now &&
+        bool open = hasClose && close.Date >= DateTime.Today &&
             !string.Equals(Convert.ToString(row["StatusCode"]), "AWARDED", StringComparison.OrdinalIgnoreCase);
         bool applicant = Session["ApplicantId"] != null;
         int tenderId = Convert.ToInt32(row["TenderId"]);

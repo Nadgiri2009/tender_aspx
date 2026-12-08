@@ -18,6 +18,15 @@
                 <asp:Literal ID="litToError" runat="server" />
             </div>
             <div class="form-field">
+                <label class="lbl" for="<%= ddlTenderType.ClientID %>">Tender type</label>
+                <asp:DropDownList ID="ddlTenderType" runat="server" CssClass="in">
+                    <asp:ListItem Text="All types" Value="" />
+                    <asp:ListItem Text="Open" Value="Open" />
+                    <asp:ListItem Text="Closed" Value="Closed" />
+                    <asp:ListItem Text="Unscheduled" Value="Unscheduled" />
+                </asp:DropDownList>
+            </div>
+            <div class="form-field">
                 <asp:Button ID="btnFilter" runat="server" Text="Apply filters" CssClass="btn" OnClick="btnFilter_Click" />
             </div>
             <div class="form-field">
@@ -34,6 +43,7 @@
             <Columns>
                 <asp:BoundField DataField="LoggedAt" HeaderText="Date / Time" DataFormatString="{0:dd-MMM-yyyy HH:mm}" />
                 <asp:BoundField DataField="TenderNo" HeaderText="Tender No." />
+                <asp:BoundField DataField="TenderType" HeaderText="Tender type" />
                 <asp:BoundField DataField="ActionTitle" HeaderText="Action" />
                 <asp:BoundField DataField="FromStatus" HeaderText="From" />
                 <asp:BoundField DataField="ToStatus" HeaderText="To" />

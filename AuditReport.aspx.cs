@@ -38,8 +38,8 @@ public partial class AuditReportPage : Page
         if (!TryLoadReport(out data)) return;
 
         StringBuilder csv = new StringBuilder();
-        string[] columns = { "LoggedAt", "TenderNo", "ActionTitle", "FromStatus", "ToStatus", "ActorName", "ActorRole", "Remarks" };
-        string[] headers = { "Date / Time", "Tender No.", "Action", "From", "To", "User", "Role", "Remarks" };
+        string[] columns = { "LoggedAt", "TenderNo", "TenderType", "ActionTitle", "FromStatus", "ToStatus", "ActorName", "ActorRole", "Remarks" };
+        string[] headers = { "Date / Time", "Tender No.", "Tender type", "Action", "From", "To", "User", "Role", "Remarks" };
         AppendCsvRow(csv, headers);
         foreach (DataRow row in data.Rows)
         {
@@ -97,16 +97,22 @@ public partial class AuditReportPage : Page
         }
 
         data = DbHelper.Query(
-            "SELECT a.LoggedAt, t.TenderNo, a.ActionTitle, a.FromStatus, a.ToStatus, " +
+            "SELECT a.LoggedAt, t.TenderNo, " +
+            "CASE WHEN t.BidCloseDate IS NULL THEN 'Unscheduled' " +
+            "WHEN t.StatusCode='AWARDED' OR t.BidCloseDate<GETDATE() THEN 'Closed' ELSE 'Open' END AS TenderType, " +
+            "a.ActionTitle, a.FromStatus, a.ToStatus, " +
             "ISNULL(u.FullName, 'Unknown') AS ActorName, a.ActorRole, a.Remarks " +
             "FROM dbo.AuditTrailLogs a " +
             "JOIN dbo.Tenders t ON t.TenderId=a.TenderId " +
             "LEFT JOIN dbo.Users u ON u.UserId=a.ActorUserId " +
             "WHERE (@FromDate IS NULL OR a.LoggedAt>=@FromDate) " +
             "AND (@ToDate IS NULL OR a.LoggedAt<DATEADD(day,1,@ToDate)) " +
+            "AND (@TenderType='' OR CASE WHEN t.BidCloseDate IS NULL THEN 'Unscheduled' " +
+            "WHEN t.StatusCode='AWARDED' OR t.BidCloseDate<GETDATE() THEN 'Closed' ELSE 'Open' END=@TenderType) " +
             "ORDER BY a.LoggedAt DESC, a.LogId DESC",
             DbHelper.P("@FromDate", hasFrom ? (object)from.Date : null),
-            DbHelper.P("@ToDate", hasTo ? (object)to.Date : null));
+            DbHelper.P("@ToDate", hasTo ? (object)to.Date : null),
+            DbHelper.P("@TenderType", ddlTenderType.SelectedValue ?? ""));
         if (data.Rows.Count == 0)
             litReportMessage.Text = "<div class=\"alert info\">No audit records match the selected date range.</div>";
         return true;

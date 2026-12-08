@@ -31,10 +31,10 @@ public partial class CreateTenderPage : Page
             ddlWorkType.DataTextField = "WorkTypeName"; ddlWorkType.DataValueField = "WorkTypeCode"; ddlWorkType.DataBind();
             ddlWorkType.Items.Insert(0, new ListItem("-- Select --", ""));
             ddlTenderMethod.Items.Add(new ListItem("-- Select --", ""));
-            foreach (TenderMasterOption option in TenderMasterOptions.Methods)
+            foreach (TenderMasterOption option in TenderMasterOptions.GetMethods(false))
                 ddlTenderMethod.Items.Add(new ListItem(option.Name, option.Code));
             ddlTenderCategory.Items.Add(new ListItem("-- Select --", ""));
-            foreach (TenderMasterOption option in TenderMasterOptions.Categories)
+            foreach (TenderMasterOption option in TenderMasterOptions.GetCategories(false))
                 ddlTenderCategory.Items.Add(new ListItem(option.Name, option.Code));
             ddlFinancialYear.Items.Add(new ListItem("-- Select --", ""));
             int currentYear = DateTime.Now.Month >= 4 ? DateTime.Now.Year : DateTime.Now.Year - 1;

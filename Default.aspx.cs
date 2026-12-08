@@ -71,7 +71,7 @@ public partial class PublicHomePage : Page
                 DateTime? bidClose = row["BidCloseDate"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(row["BidCloseDate"]);
                 string status = DbHelper.StatusLabel(Convert.ToString(row["StatusCode"]));
                 int tenderId = Convert.ToInt32(row["TenderId"]);
-                bool open = bidClose.HasValue && bidClose.Value > DateTime.Now &&
+                bool open = bidClose.HasValue && bidClose.Value.Date >= DateTime.Today &&
                     !string.Equals(Convert.ToString(row["StatusCode"]), "AWARDED", StringComparison.OrdinalIgnoreCase);
                 string viewUrl = "TenderDetails.aspx?id=" + tenderId;
                 string applyUrl = Session["ApplicantId"] != null

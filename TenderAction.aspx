@@ -12,10 +12,10 @@
 <asp:Panel ID="pnlDates" runat="server" Visible="false" CssClass="card action">
   <h3>Enter Important Dates &amp; Publish NIT (Nividha Kaksh)</h3>
   <label class="lbl">MahaTenders Reference No</label><asp:TextBox ID="txtMaha" runat="server" MaxLength="100" CssClass="in" />
-  <label class="lbl">Publish Date <span class="req">*</span></label><asp:TextBox ID="txtPublish" runat="server" TextMode="DateTimeLocal" CssClass="in" />
-  <asp:Panel ID="pnlPreBid" runat="server"><label class="lbl">Pre-Bid Meeting Date <span class="req">*</span></label><asp:TextBox ID="txtPreBid" runat="server" TextMode="DateTimeLocal" CssClass="in" /></asp:Panel>
-  <label class="lbl">Bid Close Date <span class="req">*</span></label><asp:TextBox ID="txtClose" runat="server" TextMode="DateTimeLocal" CssClass="in" />
-  <label class="lbl">Technical Bid Open Date <span class="req">*</span></label><asp:TextBox ID="txtOpen" runat="server" TextMode="DateTimeLocal" CssClass="in" />
+  <label class="lbl">Publish Date <span class="req">*</span></label><asp:TextBox ID="txtPublish" runat="server" TextMode="Date" CssClass="in" />
+  <asp:Panel ID="pnlPreBid" runat="server"><label class="lbl">Pre-Bid Meeting Date <span class="req">*</span></label><asp:TextBox ID="txtPreBid" runat="server" TextMode="Date" CssClass="in" /></asp:Panel>
+  <label class="lbl">Bid Close Date <span class="req">*</span></label><asp:TextBox ID="txtClose" runat="server" TextMode="Date" CssClass="in" />
+  <label class="lbl">Technical Bid Open Date <span class="req">*</span></label><asp:TextBox ID="txtOpen" runat="server" TextMode="Date" CssClass="in" />
   <label class="lbl">NIT Document (optional)</label><asp:FileUpload ID="fuNit" runat="server" />
   <label class="lbl">Remarks</label><asp:TextBox ID="txtDatesRemarks" runat="server" TextMode="MultiLine" Rows="2" />
   <div><asp:Button ID="btnPublish" runat="server" Text="Publish NIT &amp; Forward to JE" CssClass="btn ok" OnClick="btnPublish_Click" /></div>
@@ -108,7 +108,7 @@
 
 <asp:Panel ID="pnlExtension" runat="server" Visible="false" CssClass="card action">
   <h3>Date Extension / Corrigendum (Nividha Kaksh)</h3>
-  <label class="lbl">New Extension Date <span class="req">*</span></label><asp:TextBox ID="txtExt" runat="server" TextMode="DateTimeLocal" CssClass="in" />
+  <label class="lbl">New Extension Date <span class="req">*</span></label><asp:TextBox ID="txtExt" runat="server" TextMode="Date" CssClass="in" />
   <label class="lbl">Reason / Remarks <span class="req">*</span></label><asp:TextBox ID="txtExtRemarks" runat="server" TextMode="MultiLine" Rows="2" />
   <label class="lbl">Corrigendum Document (optional)</label><asp:FileUpload ID="fuCorr" runat="server" />
   <div><asp:Button ID="btnExtend" runat="server" Text="Record Extension" CssClass="btn sec" OnClick="btnExtend_Click" /></div>

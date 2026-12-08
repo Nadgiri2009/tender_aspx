@@ -43,7 +43,7 @@ public partial class SubmitBidPage : Page
         }
         _tender = data.Rows[0];
         DateTime deadline = _tender["BidCloseDate"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(_tender["BidCloseDate"]);
-        if (deadline <= DateTime.Now || Convert.ToString(_tender["StatusCode"]) == "AWARDED")
+        if (deadline.Date < DateTime.Today || Convert.ToString(_tender["StatusCode"]) == "AWARDED")
         {
             litTender.Text = "<div class='alert warn'>This tender is no longer accepting bids.</div>";
             btnSubmit.Enabled = false;
@@ -64,7 +64,7 @@ public partial class SubmitBidPage : Page
             HttpUtility.HtmlEncode(Convert.ToString(_tender["TenderNo"])) + "</span><h2>" +
             HttpUtility.HtmlEncode(Convert.ToString(_tender["Title"])) + "</h2><p>Estimated value: <strong>&#8377;" +
             Convert.ToDecimal(_tender["EstimatedCost"]).ToString("N2", CultureInfo.InvariantCulture) +
-            "</strong> &middot; Submission deadline: <strong>" + deadline.ToString("dd MMM yyyy HH:mm") + "</strong></p></div>";
+            "</strong> &middot; Submission deadline: <strong>" + deadline.ToString("dd MMM yyyy") + "</strong></p></div>";
     }
 
     protected void btnSubmit_Click(object sender, EventArgs e)
@@ -97,7 +97,7 @@ public partial class SubmitBidPage : Page
             try
             {
                 object deadline = DbHelper.Scalar(connection, transaction,
-                    "SELECT CASE WHEN PublishDate<=GETDATE() AND BidCloseDate>GETDATE() AND StatusCode<>'AWARDED' THEN 1 ELSE 0 END " +
+                    "SELECT CASE WHEN PublishDate<=GETDATE() AND CAST(BidCloseDate AS date)>=CAST(GETDATE() AS date) AND StatusCode<>'AWARDED' THEN 1 ELSE 0 END " +
                     "FROM dbo.Tenders WITH (UPDLOCK,HOLDLOCK) WHERE TenderId=@t",
                     DbHelper.P("@t", _tenderId));
                 if (deadline == null || Convert.ToInt32(deadline) != 1)

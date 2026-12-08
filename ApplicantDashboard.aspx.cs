@@ -24,7 +24,7 @@ public partial class ApplicantDashboardPage : Page
         DataTable tenders = DbHelper.Query(
             "SELECT t.TenderId,t.TenderNo,t.Title,t.EstimatedCost,t.BidCloseDate,d.DeptName AS DepartmentName " +
             "FROM dbo.Tenders t JOIN dbo.Departments d ON d.DeptId=t.DepartmentId " +
-            "WHERE t.PublishDate<=GETDATE() AND t.BidCloseDate>GETDATE() AND t.StatusCode<>'AWARDED' ORDER BY t.BidCloseDate,t.TenderId");
+            "WHERE t.PublishDate<=GETDATE() AND CAST(t.BidCloseDate AS date)>=CAST(GETDATE() AS date) AND t.StatusCode<>'AWARDED' ORDER BY t.BidCloseDate,t.TenderId");
         StringBuilder open = new StringBuilder();
         open.Append("<div class='public-table-wrap'><table class='public-tender-table'><thead><tr><th>S.No.</th><th>Tender No.</th><th>Title / Department</th><th>Estimated value</th><th>Deadline</th><th>Actions</th></tr></thead><tbody>");
         int serial = 0;
@@ -37,7 +37,7 @@ public partial class ApplicantDashboardPage : Page
                 .Append(HttpUtility.HtmlEncode(Convert.ToString(row["Title"]))).Append("</b><span>")
                 .Append(HttpUtility.HtmlEncode(Convert.ToString(row["DepartmentName"]))).Append("</span></td><td>&#8377;")
                 .Append(Convert.ToDecimal(row["EstimatedCost"]).ToString("N2")).Append("</td><td>")
-                .Append(Convert.ToDateTime(row["BidCloseDate"]).ToString("dd MMM yyyy HH:mm")).Append("</td><td>")
+                .Append(Convert.ToDateTime(row["BidCloseDate"]).ToString("dd MMM yyyy")).Append("</td><td>")
                 .Append("<a class='icon-action' title='View tender' aria-label='View tender' href='TenderDetails.aspx?id=").Append(id)
                 .Append("'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z'/><circle cx='12' cy='12' r='3'/></svg></a> ")
                 .Append("<a class='apply-link' href='SubmitBid.aspx?tenderId=").Append(id).Append("'>Apply</a></td></tr>");

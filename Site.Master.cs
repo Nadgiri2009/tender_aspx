@@ -38,6 +38,8 @@ public partial class SiteMaster : MasterPage
             litPublicUser.Text = HttpUtility.HtmlEncode(user);
             lnkCreate.Visible = staffLayout && DbHelper.Role == "JE";
             lnkCreatePublic.Visible = homePage && DbHelper.Role == "JE";
+            lnkStaffSearch.Visible = homePage && (DbHelper.Role == "JE" || DbHelper.Role == "KAKSH" ||
+                DbHelper.Role == "SAMITY" || DbHelper.Role == "AUDIT");
         }
         if (applicant)
             litApplicant.Text = "<span class='userbadge'>" + HttpUtility.HtmlEncode(Convert.ToString(Session["ApplicantName"])) + "</span>";

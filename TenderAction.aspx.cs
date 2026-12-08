@@ -62,11 +62,11 @@ public partial class TenderActionPage : Page
     }
     static bool ParseDt(string s, out DateTime d)
     {
-        return DateTime.TryParseExact((s ?? "").Trim(), new string[] { "yyyy-MM-ddTHH:mm", "yyyy-MM-ddTHH:mm:ss" }, CultureInfo.InvariantCulture, DateTimeStyles.None, out d);
+        return DateTime.TryParseExact((s ?? "").Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out d);
     }
     static bool Dec(string s, out decimal v) { return decimal.TryParse((s ?? "").Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out v); }
     static string Fmt(object o) { return o == DBNull.Value || o == null ? "\u2014" : Convert.ToDateTime(o).ToString("dd-MMM-yyyy HH:mm"); }
-    static string Tv(DateTime d) { return d.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture); }
+    static string FmtDate(object o) { return o == DBNull.Value || o == null ? "\u2014" : Convert.ToDateTime(o).ToString("dd-MMM-yyyy"); }
 
     // ================= panels =================
     void SetPanels()
@@ -133,8 +133,8 @@ public partial class TenderActionPage : Page
                 Convert.ToString(_t["EndLat"], CultureInfo.InvariantCulture) + "&amp;mlon=" + Convert.ToString(_t["EndLng"], CultureInfo.InvariantCulture) + "\">map</a>");
         }
         R(m, "MahaTenders Ref No", _t.IsNull("MahaTendersRefNo") ? "\u2014" : (string)_t["MahaTendersRefNo"]);
-        R(m, "Publish Date", Fmt(_t["PublishDate"])); R(m, "Pre-Bid Date", Fmt(_t["PreBidDate"])); R(m, "Bid Close Date", Fmt(_t["BidCloseDate"]));
-        R(m, "Technical Bid Open Date", Fmt(_t["TechBidOpenDate"])); R(m, "Extension Date", Fmt(_t["ExtensionDate"]));
+        R(m, "Publish Date", FmtDate(_t["PublishDate"])); R(m, "Pre-Bid Date", FmtDate(_t["PreBidDate"])); R(m, "Bid Close Date", FmtDate(_t["BidCloseDate"]));
+        R(m, "Technical Bid Open Date", FmtDate(_t["TechBidOpenDate"])); R(m, "Extension Date", FmtDate(_t["ExtensionDate"]));
         R(m, "Created By", Convert.ToString(_t["CreatorName"]) + " on " + Fmt(_t["CreatedAt"]));
         if (_status == "AWARDED")
         {
@@ -256,7 +256,7 @@ public partial class TenderActionPage : Page
         UpFile up; if (!Up(fuNit, DbHelper.DocExts, out up)) return;
         string rem = txtDatesRemarks.Text.Trim();
         if (Transition("PENDING_DATES_NIT", "KAKSH", "JE_TECH_VERIFICATION", "NIT Published with Important Dates",
-            "Publish " + pub.ToString("dd-MMM-yyyy HH:mm") + ", Close " + close.ToString("dd-MMM-yyyy HH:mm") + ", Tech Open " + open.ToString("dd-MMM-yyyy HH:mm") + (rem.Length > 0 ? ". " + rem : ""),
+            "Publish " + pub.ToString("dd-MMM-yyyy") + ", Close " + close.ToString("dd-MMM-yyyy") + ", Tech Open " + open.ToString("dd-MMM-yyyy") + (rem.Length > 0 ? ". " + rem : ""),
             H(up), (c, tx) =>
             {
                 DbHelper.Exec(c, tx, "UPDATE Tenders SET MahaTendersRefNo=@m, PublishDate=@p, PreBidDate=@pb, BidCloseDate=@c, TechBidOpenDate=@o WHERE TenderId=@id",
@@ -448,10 +448,10 @@ public partial class TenderActionPage : Page
         if (!pnlExtension.Visible) { ShowErr("Extension is not available at the current stage."); return; }
         DateTime ext; if (!ParseDt(txtExt.Text, out ext)) { ShowErr("A valid extension date is required."); return; }
         DateTime baseDt = !_t.IsNull("ExtensionDate") ? (DateTime)_t["ExtensionDate"] : (DateTime)_t["BidCloseDate"];
-        if (ext <= baseDt) { ShowErr("The extension date must be later than the current deadline (" + baseDt.ToString("dd-MMM-yyyy HH:mm") + ")."); return; }
+        if (ext.Date <= baseDt.Date) { ShowErr("The extension date must be later than the current deadline (" + baseDt.ToString("dd-MMM-yyyy") + ")."); return; }
         string rem = txtExtRemarks.Text.Trim(); if (rem.Length == 0) { ShowErr("Reason / remarks are required."); return; }
         UpFile up; if (!Up(fuCorr, DbHelper.DocExts, out up)) return;
-        if (Transition(_status, "KAKSH", _status, "Bid Date Extension / Corrigendum", "New date " + ext.ToString("dd-MMM-yyyy HH:mm") + ". " + rem, H(up),
+        if (Transition(_status, "KAKSH", _status, "Bid Date Extension / Corrigendum", "New date " + ext.ToString("dd-MMM-yyyy") + ". " + rem, H(up),
             (c, tx) =>
             {
                 DbHelper.Exec(c, tx, "UPDATE Tenders SET ExtensionDate=@e WHERE TenderId=@id", DbHelper.P("@e", ext), DbHelper.P("@id", _id));

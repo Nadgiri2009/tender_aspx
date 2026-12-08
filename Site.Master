@@ -29,6 +29,7 @@
                 <asp:Panel ID="pnlLoggedTopNav" runat="server" CssClass="nav-auth" Visible="false">
                     <a href="~/Dashboard.aspx" runat="server">Dashboard</a>
                     <asp:HyperLink ID="lnkCreatePublic" runat="server" NavigateUrl="~/CreateTender.aspx" Text="Create Tender" Visible="false" />
+                    <asp:HyperLink ID="lnkStaffSearch" runat="server" NavigateUrl="~/TenderSearch.aspx" Text="Search Tenders" Visible="false" />
                     <a href="~/AwardedArchive.aspx" runat="server">Awarded Archive</a>
                     <span class="userbadge"><asp:Literal ID="litPublicUser" runat="server" /></span>
                     <a class="nav-login" href="~/Logout.aspx" runat="server">Logout</a>
@@ -51,6 +52,12 @@
                 <img class="brand-logo" src="~/SMC.png" alt="Solapur Municipal Corporation emblem" runat="server" />
                 <span>Solapur Municipal Corporation<small>Tender Management Portal</small></span>
             </a>
+            <div class="global-search" role="search">
+                <input type="search" id="globalTenderSearch" maxlength="100" placeholder="Search tenders"
+                    aria-label="Search tenders by number, title, department, or status" />
+                <button type="button" id="globalTenderSearchButton" aria-label="Search tenders">Search</button>
+            </div>
+            <a class="global-search-mobile" href="~/TenderSearch.aspx" runat="server" aria-label="Search tenders" title="Search tenders"></a>
             <asp:Panel ID="pnlUser" runat="server" CssClass="topbar-user" Visible="false">
                 <asp:Literal ID="litUser" runat="server" />
             </asp:Panel>
@@ -116,6 +123,8 @@
     var publicToggle = document.getElementById("publicNavToggle");
     var publicClose = document.getElementById("publicNavClose");
     var publicMenu = document.getElementById("publicPrimaryNav");
+    var tenderSearch = document.getElementById("globalTenderSearch");
+    var tenderSearchButton = document.getElementById("globalTenderSearchButton");
     var mobileQuery = window.matchMedia("(max-width: 900px)");
     var isMobile = function () { return mobileQuery.matches; };
 
@@ -176,6 +185,22 @@
         var open = masterMenu.hidden;
         masterMenu.hidden = !open;
         masterToggle.setAttribute("aria-expanded", String(open));
+    });
+    function runTenderSearch() {
+        if (!tenderSearch) return;
+        var query = tenderSearch.value.replace(/^\s+|\s+$/g, "");
+        if (query.length < 2) {
+            tenderSearch.focus();
+            return;
+        }
+        window.location.href = '<%= ResolveUrl("~/TenderSearch.aspx") %>?q=' + encodeURIComponent(query);
+    }
+    if (tenderSearchButton) tenderSearchButton.addEventListener("click", runTenderSearch);
+    if (tenderSearch) tenderSearch.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            runTenderSearch();
+        }
     });
     var current = window.location.pathname.toLowerCase();
     var currentView = new URLSearchParams(window.location.search).get("view");
