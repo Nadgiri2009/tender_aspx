@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SMC Tender Management Portal</title>
     <link rel="icon" type="image/png" href="~/SMC.png" runat="server" />
-    <link href="~/Content/site.css?v=smc-logo" rel="stylesheet" runat="server" />
+    <link href="~/Content/site.css?v=all-tenders-layout" rel="stylesheet" runat="server" />
     <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
 </head>
 <body>
@@ -29,12 +29,13 @@
                 <asp:Panel ID="pnlLoggedTopNav" runat="server" CssClass="nav-auth" Visible="false">
                     <a href="~/Dashboard.aspx" runat="server">Dashboard</a>
                     <asp:HyperLink ID="lnkCreatePublic" runat="server" NavigateUrl="~/CreateTender.aspx" Text="Create Tender" Visible="false" />
-                    <asp:HyperLink ID="lnkStaffSearch" runat="server" NavigateUrl="~/TenderSearch.aspx" Text="Search Tenders" Visible="false" />
+                    <asp:HyperLink ID="lnkStaffSearch" runat="server" NavigateUrl="~/TenderSearch.aspx" Text="All Tenders" Visible="false" />
                     <a href="~/AwardedArchive.aspx" runat="server">Awarded Archive</a>
                     <span class="userbadge"><asp:Literal ID="litPublicUser" runat="server" /></span>
                     <a class="nav-login" href="~/Logout.aspx" runat="server">Logout</a>
                 </asp:Panel>
                 <asp:Panel ID="pnlApplicantNav" runat="server" CssClass="nav-auth" Visible="false">
+                    <a href="~/TenderSearch.aspx" runat="server">All Tenders</a>
                     <a href="~/ApplicantDashboard.aspx" runat="server">My Bids</a>
                     <asp:Literal ID="litApplicant" runat="server" />
                     <a class="nav-login" href="~/ApplicantLogout.aspx" runat="server">Sign out</a>
