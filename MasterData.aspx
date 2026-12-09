@@ -7,7 +7,7 @@
     </div>
     <asp:Literal ID="litNotice" runat="server" />
     <div class="master-data-toolbar">
-        <asp:Button ID="btnNew" runat="server" Text="Add new" CssClass="btn" OnClick="btnNew_Click" />
+        <asp:Button ID="btnNew" runat="server" Text="Add new" ToolTip="Add a new record" CssClass="btn master-icon-button master-add" OnClick="btnNew_Click" />
     </div>
     <asp:Panel ID="pnlEditor" runat="server" CssClass="card master-data-editor" Visible="false">
         <h3><asp:Literal ID="litEditorTitle" runat="server" /></h3>
@@ -41,8 +41,8 @@
                 <asp:CheckBox ID="chkActive" runat="server" Text="Active (available for new assignments)" />
             </asp:Panel>
             <div class="form-actions">
-                <asp:Button ID="btnSave" runat="server" Text="Save" CssClass="btn" OnClick="btnSave_Click" />
-                <asp:Button ID="btnCancel" runat="server" Text="Cancel" CssClass="btn sec" CausesValidation="false" OnClick="btnCancel_Click" />
+                <asp:Button ID="btnSave" runat="server" Text="Save" ToolTip="Save record" CssClass="btn master-icon-button master-save" OnClick="btnSave_Click" />
+                <asp:Button ID="btnCancel" runat="server" Text="Cancel" ToolTip="Cancel editing" CssClass="btn sec master-icon-button master-cancel" CausesValidation="false" OnClick="btnCancel_Click" />
             </div>
         </div>
     </asp:Panel>
@@ -63,11 +63,17 @@
                 <asp:BoundField DataField="Usage" HeaderText="Usage" />
                 <asp:TemplateField HeaderText="Actions">
                     <ItemTemplate>
-                        <asp:LinkButton ID="btnEditRow" runat="server" CssClass="master-row-action" Text="Edit"
-                            CommandName="EditRecord" CommandArgument='<%# Eval("RecordKey") %>' />
-                        <asp:LinkButton ID="btnDeactivateRow" runat="server" CssClass="master-row-action danger"
-                            Text="Deactivate" CommandName="DeactivateRecord" CommandArgument='<%# Eval("RecordKey") %>'
-                            OnClientClick="return confirm('Deactivate this record? Existing tenders and user assignments will keep their saved references.');" />
+                        <asp:LinkButton ID="btnEditRow" runat="server" CssClass="master-row-action master-icon-action"
+                            ToolTip="Edit record" CommandName="EditRecord" CommandArgument='<%# Eval("RecordKey") %>'>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z" /><path d="M13 20h7" /></svg>
+                            <span class="sr-only">Edit</span>
+                        </asp:LinkButton>
+                        <asp:LinkButton ID="btnDeactivateRow" runat="server" CssClass="master-row-action master-icon-action danger"
+                            ToolTip="Deactivate record" CommandName="DeactivateRecord" CommandArgument='<%# Eval("RecordKey") %>'
+                            OnClientClick="return confirm('Deactivate this record? Existing tenders and user assignments will keep their saved references.');">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12h8" /></svg>
+                            <span class="sr-only">Deactivate</span>
+                        </asp:LinkButton>
                     </ItemTemplate>
                 </asp:TemplateField>
             </Columns>

@@ -73,23 +73,30 @@
                     <asp:Panel ID="pnlStaffNav" runat="server" Visible="false">
                         <div class="sidebar-divider">Tender Workflow</div>
                         <a class="side-link" href="~/Dashboard.aspx" runat="server">Dashboard</a>
+                        <asp:HyperLink ID="lnkAllTenders" runat="server" CssClass="side-link" NavigateUrl="~/TenderSearch.aspx" Text="All Tenders" />
                         <asp:HyperLink ID="lnkCreate" runat="server" CssClass="side-link" NavigateUrl="~/CreateTender.aspx" Text="Create Tender" Visible="false" />
                         <a class="side-link" href="~/AwardedArchive.aspx" runat="server">Awarded Archive</a>
 
                         <asp:Panel ID="pnlMasterDataNav" runat="server" Visible="false">
                             <div class="sidebar-divider">Administration</div>
                             <button type="button" class="side-link sidebar-dropdown-toggle" id="masterDataToggle" aria-expanded="false" aria-controls="masterDataMenu">
-                                <span>Master Data</span><span class="sidebar-chevron" aria-hidden="true"></span>
+                                <span class="master-module-label">
+                                    <svg class="master-module-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v9.5H3z" /><path d="M3 7.5V5h7l2 2" /></svg>
+                                    <span>Master Data</span>
+                                </span><span class="sidebar-chevron" aria-hidden="true"></span>
                             </button>
                             <div class="sidebar-subnav" id="masterDataMenu" hidden="hidden">
-                                <asp:HyperLink runat="server" CssClass="side-link" NavigateUrl="~/MasterData.aspx?view=Designation" Text="Designation" />
-                                <asp:HyperLink runat="server" CssClass="side-link" NavigateUrl="~/MasterData.aspx?view=Departments" Text="Departments" />
-                                <asp:HyperLink runat="server" CssClass="side-link" NavigateUrl="~/MasterData.aspx?view=Users" Text="Users" />
-                                <asp:HyperLink runat="server" CssClass="side-link" NavigateUrl="~/MasterData.aspx?view=Roles" Text="Roles" />
-                                <asp:HyperLink runat="server" CssClass="side-link" NavigateUrl="~/MasterData.aspx?view=TenderCategory" Text="Tender Category" />
-                                <asp:HyperLink runat="server" CssClass="side-link" NavigateUrl="~/MasterData.aspx?view=TenderMethod" Text="Tender Method" />
-                                <asp:HyperLink runat="server" CssClass="side-link" NavigateUrl="~/AuditReport.aspx" Text="Audit Report" />
+                                <a runat="server" class="side-link master-module-link" href="~/MasterData.aspx?view=Designation">Designations</a>
+                                <a runat="server" class="side-link master-module-link" href="~/MasterData.aspx?view=Departments">Departments</a>
+                                <a runat="server" class="side-link master-module-link" href="~/MasterData.aspx?view=Users">Users</a>
+                                <a runat="server" class="side-link master-module-link" href="~/MasterData.aspx?view=Roles">Roles</a>
+                                <a runat="server" class="side-link master-module-link" href="~/MasterData.aspx?view=TenderCategory">Tender Category</a>
+                                <a runat="server" class="side-link master-module-link" href="~/MasterData.aspx?view=TenderMethod">Tender Method</a>
                             </div>
+                            <a runat="server" class="side-link master-report-link" href="~/AuditReport.aspx" title="Open audit report">
+                                <svg class="master-module-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z" /><path d="M14 3v5h5M8 16v-3m4 3v-6m4 6v-4" /></svg>
+                                <span>Audit Report</span>
+                            </a>
                         </asp:Panel>
                         <asp:Panel ID="pnlAuditReportNav" runat="server" Visible="false">
                             <div class="sidebar-divider">Reports</div>
