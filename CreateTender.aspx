@@ -166,14 +166,14 @@
     <p class="hint">Allowed: .pdf, .xlsx, .xls, .doc, .docx &mdash; max 10 MB each. BOQ and TS/AA Approval are required.</p>
     <span class="validation-error" id="docValidationError" role="alert"></span>
     <asp:Repeater ID="rptDocs" runat="server" OnItemCommand="rptDocs_ItemCommand">
-      <HeaderTemplate><div class="public-table-wrap"><table class="public-tender-table"><thead><tr><th>S.No.</th><th>Document</th><th>Select file</th><th>Action</th><th>Status</th></tr></thead><tbody></HeaderTemplate>
+      <HeaderTemplate><div class="public-table-wrap responsive-table"><table class="public-tender-table"><thead><tr><th>S.No.</th><th>Document</th><th>Select file</th><th>Action</th><th>Status</th></tr></thead><tbody></HeaderTemplate>
       <ItemTemplate>
         <tr>
-          <td><%# Container.ItemIndex + 1 %></td>
-          <td><b><%#: Eval("Label") %></b> <%# (bool)Eval("Required") ? "<span class='req'>*</span>" : "<span class='hint'>(optional)</span>" %></td>
-          <td><asp:FileUpload ID="fu" runat="server" accept=".pdf,.xlsx,.xls,.doc,.docx" /></td>
-          <td><asp:Button ID="btnUp" runat="server" Text="Upload" CssClass="btn sec" OnClientClick="return validateDocumentUpload(this);" CommandName="Upload" CommandArgument='<%# Eval("Code") %>' /></td>
-          <td><span class="doc-status"><%# Eval("StatusHtml") %></span><span class="validation-error doc-inline-error" role="alert"></span></td>
+          <td data-label="S.No."><%# Container.ItemIndex + 1 %></td>
+          <td data-label="Document"><b><%#: Eval("Label") %></b> <%# (bool)Eval("Required") ? "<span class='req'>*</span>" : "<span class='hint'>(optional)</span>" %></td>
+          <td data-label="Select file"><asp:FileUpload ID="fu" runat="server" accept=".pdf,.xlsx,.xls,.doc,.docx" /></td>
+          <td data-label="Action"><asp:Button ID="btnUp" runat="server" Text="Upload" CssClass="btn sec" OnClientClick="return validateDocumentUpload(this);" CommandName="Upload" CommandArgument='<%# Eval("Code") %>' /></td>
+          <td data-label="Status"><span class="doc-status"><%# Eval("StatusHtml") %></span><span class="validation-error doc-inline-error" role="alert"></span></td>
         </tr>
       </ItemTemplate>
       <FooterTemplate></tbody></table></div></FooterTemplate>

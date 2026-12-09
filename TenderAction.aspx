@@ -119,20 +119,20 @@
 
 <div class="card"><h3>Documents</h3>
 <asp:Repeater ID="rptDocs" runat="server">
-  <HeaderTemplate><div class="table-scroll"><table class="grid"><tr><th>S.No.</th><th>Category</th><th>File</th><th>Size</th><th>Uploaded By</th><th>Uploaded At</th><th>SHA-256</th><th></th></tr></HeaderTemplate>
-  <ItemTemplate><tr><td><%# Container.ItemIndex + 1 %></td><td><%#: Eval("DocCategory") %></td><td><%#: Eval("OriginalFileName") %></td><td><%# Convert.ToInt64(Eval("FileSizeBytes")) / 1024 %> KB</td>
-    <td><%#: Eval("UploaderName") %></td><td><%# Convert.ToDateTime(Eval("UploadedAt")).ToString("dd-MMM-yyyy HH:mm") %></td><td><%#: DbHelper.Short(Eval("Sha256Hash")) %></td>
-    <td><a class="lnk" href="DownloadDoc.ashx?docId=<%# Eval("DocId") %>">Download</a></td></tr></ItemTemplate>
+  <HeaderTemplate><div class="table-scroll responsive-table"><table class="grid"><tr><th>S.No.</th><th>Category</th><th>File</th><th>Size</th><th>Uploaded By</th><th>Uploaded At</th><th>SHA-256</th><th></th></tr></HeaderTemplate>
+  <ItemTemplate><tr><td data-label="S.No."><%# Container.ItemIndex + 1 %></td><td data-label="Category"><%#: Eval("DocCategory") %></td><td data-label="File"><%#: Eval("OriginalFileName") %></td><td data-label="Size"><%# Convert.ToInt64(Eval("FileSizeBytes")) / 1024 %> KB</td>
+    <td data-label="Uploaded By"><%#: Eval("UploaderName") %></td><td data-label="Uploaded At"><%# Convert.ToDateTime(Eval("UploadedAt")).ToString("dd-MMM-yyyy HH:mm") %></td><td data-label="SHA-256"><%#: DbHelper.Short(Eval("Sha256Hash")) %></td>
+    <td data-label="Actions"><a class="lnk" href="DownloadDoc.ashx?docId=<%# Eval("DocId") %>">Download</a></td></tr></ItemTemplate>
   <FooterTemplate></table></div></FooterTemplate>
 </asp:Repeater>
 <asp:Literal ID="litNoDocs" runat="server" /></div>
 
 <div class="card"><h3>Immutable Audit Trail</h3>
 <asp:Repeater ID="rptAudit" runat="server">
-  <HeaderTemplate><div class="table-scroll"><table class="grid"><tr><th>S.No.</th><th>When</th><th>Action</th><th>Stage</th><th>By</th><th>Remarks</th><th>IP</th><th>Doc Hash</th></tr></HeaderTemplate>
-  <ItemTemplate><tr><td><%# Container.ItemIndex + 1 %></td><td><%# Convert.ToDateTime(Eval("LoggedAt")).ToString("dd-MMM-yyyy HH:mm") %></td><td><%#: Eval("ActionTitle") %></td>
-    <td><%#: Eval("FromStatus") == DBNull.Value ? "—" : DbHelper.StatusLabel((string)Eval("FromStatus")) %> &rarr; <%#: DbHelper.StatusLabel((string)Eval("ToStatus")) %></td>
-    <td><%#: Eval("ActorName") %> (<%#: Eval("ActorRole") %>)</td><td><%#: Eval("Remarks") %></td><td><%#: Eval("IpAddress") %></td><td><%#: DbHelper.Short(Eval("DocumentHash")) %></td></tr></ItemTemplate>
+  <HeaderTemplate><div class="table-scroll responsive-table"><table class="grid"><tr><th>S.No.</th><th>When</th><th>Action</th><th>Stage</th><th>By</th><th>Remarks</th><th>IP</th><th>Doc Hash</th></tr></HeaderTemplate>
+  <ItemTemplate><tr><td data-label="S.No."><%# Container.ItemIndex + 1 %></td><td data-label="When"><%# Convert.ToDateTime(Eval("LoggedAt")).ToString("dd-MMM-yyyy HH:mm") %></td><td data-label="Action"><%#: Eval("ActionTitle") %></td>
+    <td data-label="Stage"><%#: Eval("FromStatus") == DBNull.Value ? "—" : DbHelper.StatusLabel((string)Eval("FromStatus")) %> &rarr; <%#: DbHelper.StatusLabel((string)Eval("ToStatus")) %></td>
+    <td data-label="By"><%#: Eval("ActorName") %> (<%#: Eval("ActorRole") %>)</td><td data-label="Remarks"><%#: Eval("Remarks") %></td><td data-label="IP"><%#: Eval("IpAddress") %></td><td data-label="Doc Hash"><%#: DbHelper.Short(Eval("DocumentHash")) %></td></tr></ItemTemplate>
   <FooterTemplate></table></div></FooterTemplate>
 </asp:Repeater></div>
 <p><a class="lnk" href="Dashboard.aspx">&laquo; Back to Dashboard</a></p>

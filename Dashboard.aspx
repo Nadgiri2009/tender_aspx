@@ -18,18 +18,18 @@
     <ItemTemplate>
       <div class="dept"><%#: Eval("DepartmentName") %></div>
       <asp:Repeater ID="rptTenders" runat="server">
-        <HeaderTemplate><div class="table-scroll"><table class="grid"><tr><th>S.No.</th><th>Tender No</th><th>Title</th><th>Stage</th><th>Est. Cost (&#8377;)</th><th>Pre-Bid</th><th>NIT Date</th><th>Compliance</th><th></th></tr></HeaderTemplate>
+        <HeaderTemplate><div class="table-scroll responsive-table"><table class="grid"><tr><th>S.No.</th><th>Tender No</th><th>Title</th><th>Stage</th><th>Est. Cost (&#8377;)</th><th>Pre-Bid</th><th>NIT Date</th><th>Compliance</th><th></th></tr></HeaderTemplate>
         <ItemTemplate>
           <tr>
-            <td><%# Container.ItemIndex + 1 %></td>
-            <td><%#: Eval("TenderNo") %></td>
-            <td><%#: Eval("Title") %></td>
-            <td><span class="badge <%# DbHelper.BadgeClass((string)Eval("StatusCode")) %>"><%#: DbHelper.StatusLabel((string)Eval("StatusCode")) %></span></td>
-            <td style="text-align:right"><%# string.Format("{0:N2}", Eval("EstimatedCost")) %></td>
-            <td><%# Convert.ToBoolean(Eval("IsPreBidRequired")) ? "Yes" : "No" %></td>
-            <td><%# Eval("PublishDate") == DBNull.Value ? "&mdash;" : Convert.ToDateTime(Eval("PublishDate")).ToString("dd-MMM-yyyy") %></td>
-            <td><%# Convert.ToInt32(Eval("Sec73")) == 1 ? "<span class='flag'>Sec 73 &gt; &#8377;25L</span>" : "" %><%# Convert.ToInt32(Eval("Asd")) == 1 ? "<span class='flag'>ASD Required</span>" : "" %></td>
-            <td class="tender-actions">
+            <td data-label="S.No."><%# Container.ItemIndex + 1 %></td>
+            <td data-label="Tender No"><%#: Eval("TenderNo") %></td>
+            <td data-label="Title"><%#: Eval("Title") %></td>
+            <td data-label="Stage"><span class="badge <%# DbHelper.BadgeClass((string)Eval("StatusCode")) %>"><%#: DbHelper.StatusLabel((string)Eval("StatusCode")) %></span></td>
+            <td data-label="Est. Cost (&#8377;)" style="text-align:right"><%# string.Format("{0:N2}", Eval("EstimatedCost")) %></td>
+            <td data-label="Pre-Bid"><%# Convert.ToBoolean(Eval("IsPreBidRequired")) ? "Yes" : "No" %></td>
+            <td data-label="NIT Date"><%# Eval("PublishDate") == DBNull.Value ? "&mdash;" : Convert.ToDateTime(Eval("PublishDate")).ToString("dd-MMM-yyyy") %></td>
+            <td data-label="Compliance"><%# Convert.ToInt32(Eval("Sec73")) == 1 ? "<span class='flag'>Sec 73 &gt; &#8377;25L</span>" : "" %><%# Convert.ToInt32(Eval("Asd")) == 1 ? "<span class='flag'>ASD Required</span>" : "" %></td>
+            <td class="tender-actions" data-label="Actions">
               <a class="icon-action table-action" href="TenderAction.aspx?id=<%# Eval("TenderId") %>"
                  aria-label='<%# DbHelper.IsMyAction((string)Eval("StatusCode")) ? "Take action on tender" : "Inspect tender" %>'
                  title='<%# DbHelper.IsMyAction((string)Eval("StatusCode")) ? "Take action" : "Inspect" %>'>
