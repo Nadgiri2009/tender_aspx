@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SMC Tender Management Portal</title>
     <link rel="icon" type="image/png" href="~/SMC.png" runat="server" />
-    <link href="~/Content/site.css?v=responsive-layout" rel="stylesheet" runat="server" />
+    <link href="~/Content/site.css?v=responsive-layout-v2" rel="stylesheet" runat="server" />
     <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
 </head>
 <body>
