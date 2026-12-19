@@ -409,6 +409,7 @@
     };
     function updateMarkers() {
         var coordinates = [];
+        var pointCoordinates = {};
         Object.keys(fields).forEach(function (key) {
             var latField = document.getElementById(fields[key][0]);
             var lngField = document.getElementById(fields[key][1]);
@@ -420,6 +421,7 @@
                 if (markers[key]) markers[key].setLatLng(location);
                 else markers[key] = L.marker(location).addTo(map).bindPopup("Point " + key);
                 coordinates.push(location);
+                pointCoordinates[key] = location;
             } else if (markers[key]) {
                 map.removeLayer(markers[key]);
                 delete markers[key];
@@ -429,8 +431,29 @@
             map.removeLayer(selectedRoute);
             selectedRoute = null;
         }
-        if (coordinates.length >= 2) {
-            selectedRoute = L.polyline(coordinates, {
+        var pointCount = document.getElementById("<%= hfPointCount.ClientID %>");
+        var useThreePoints = pointCount && pointCount.value === "3";
+        if (!useThreePoints && markers["3"]) {
+            map.removeLayer(markers["3"]);
+            delete markers["3"];
+            delete pointCoordinates["3"];
+        }
+        if (useThreePoints && pointCoordinates["1"] && pointCoordinates["2"] && pointCoordinates["3"]) {
+            var closedPolygon = [pointCoordinates["1"], pointCoordinates["2"], pointCoordinates["3"], pointCoordinates["1"]];
+            selectedRoute = L.polygon(closedPolygon, {
+                color: "#d95d97",
+                weight: 7,
+                opacity: 0.95,
+                fillColor: "#d95d97",
+                fillOpacity: 0.18,
+                lineCap: "round",
+                lineJoin: "round"
+            }).addTo(map);
+            selectedRoute.bindPopup("Selected 3-point GIS shape");
+            map.fitBounds(selectedRoute.getBounds(), { padding: [28, 28], maxZoom: 17 });
+        } else if (!useThreePoints && pointCoordinates["1"] && pointCoordinates["2"]) {
+            var openRoute = [pointCoordinates["1"], pointCoordinates["2"]];
+            selectedRoute = L.polyline(openRoute, {
                 color: "#d95d97",
                 weight: 7,
                 opacity: 0.95,
@@ -448,6 +471,12 @@
         document.getElementById(fields[key][1]).value = event.latlng.lng.toFixed(6);
         updateMarkers();
         if (markers[key]) markers[key].openPopup();
+    });
+    Object.keys(fields).forEach(function (key) {
+        fields[key].forEach(function (fieldId) {
+            var field = document.getElementById(fieldId);
+            if (field) field.addEventListener("change", updateMarkers);
+        });
     });
     updateMarkers();
     window.setTimeout(function () { map.invalidateSize(); }, 250);
