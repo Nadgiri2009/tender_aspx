@@ -29,16 +29,6 @@
         <span class="validation-error" id="errDept" role="alert"></span>
       </div>
       <div class="form-field">
-        <label class="lbl" for="<%= ddlTenderMethod.ClientID %>">Tender method <span class="req">*</span></label>
-        <asp:DropDownList ID="ddlTenderMethod" runat="server" CssClass="in" />
-        <span class="validation-error" id="errMethod" role="alert"></span>
-      </div>
-      <div class="form-field">
-        <label class="lbl" for="<%= ddlTenderCategory.ClientID %>">Tender category <span class="req">*</span></label>
-        <asp:DropDownList ID="ddlTenderCategory" runat="server" CssClass="in" />
-        <span class="validation-error" id="errCategory" role="alert"></span>
-      </div>
-      <div class="form-field">
         <label class="lbl" for="<%= ddlWorkType.ClientID %>">Project work type / GIS category <span class="req">*</span></label>
         <asp:DropDownList ID="ddlWorkType" runat="server" CssClass="in" />
         <span class="validation-error" id="errWorkType" role="alert"></span>
@@ -63,8 +53,55 @@
         <asp:TextBox ID="txtTerms" runat="server" TextMode="MultiLine" Rows="3" CssClass="in" />
         <span class="validation-error" id="errTerms" role="alert"></span>
       </div>
+      <div class="form-field form-field-wide">
+        <label class="lbl" for="<%= fuGeneralDocuments.ClientID %>">Supporting documents <span class="hint">(PDF or DOCX, up to 10 MB each)</span></label>
+        <div class="document-upload-row">
+          <asp:FileUpload ID="fuGeneralDocuments" runat="server" CssClass="document-file-input" AllowMultiple="true" accept=".pdf,.docx" />
+          <asp:LinkButton ID="btnAddGeneralDocuments" runat="server" CssClass="icon-button icon-button-primary" OnClientClick="return validateGeneralDocumentUpload();" OnClick="btnAddGeneralDocuments_Click" title="Add documents" aria-label="Add documents">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            <span>Add documents</span>
+          </asp:LinkButton>
+        </div>
+        <span class="validation-error" id="errGeneralDocuments" role="alert"></span>
+      </div>
+      <div class="form-field form-field-full">
+        <asp:Repeater ID="rptGeneralDocuments" runat="server" OnItemCommand="rptGeneralDocuments_ItemCommand">
+          <HeaderTemplate>
+            <div class="public-table-wrap responsive-table">
+              <table class="public-tender-table">
+                <thead><tr><th>Sr. No.</th><th>Document Name</th><th>File Type</th><th>Upload Date</th><th>Actions</th></tr></thead>
+                <tbody>
+          </HeaderTemplate>
+          <ItemTemplate>
+            <tr>
+              <td data-label="Sr. No."><%# Container.ItemIndex + 1 %></td>
+              <td data-label="Document Name"><%#: Eval("Original") %></td>
+              <td data-label="File Type"><%#: Eval("FileType") %></td>
+              <td data-label="Upload Date"><%# Eval("UploadDate") %></td>
+              <td data-label="Actions">
+                <div class="document-actions">
+                  <a class="icon-button icon-button-neutral" target="_blank" href="PendingDoc.ashx?id=<%# Eval("Id") %>&amp;mode=preview" title="Preview document" aria-label="Preview document">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" /><circle cx="12" cy="12" r="3" /></svg>
+                  </a>
+                  <a class="icon-button icon-button-neutral" href="PendingDoc.ashx?id=<%# Eval("Id") %>&amp;mode=download" title="Download document" aria-label="Download document">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14" /></svg>
+                  </a>
+                  <asp:FileUpload ID="fuReplaceGeneralDocument" runat="server" CssClass="document-replace-input" accept=".pdf,.docx" />
+                  <asp:LinkButton ID="btnReplaceGeneralDocument" runat="server" CssClass="icon-button icon-button-primary" CommandName="Replace" CommandArgument='<%# Eval("Id") %>' OnClientClick="return validateGeneralDocumentReplace(this);" title="Replace document" aria-label="Replace document">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 1-2.34-5.66L20 7" /><path d="M20 3v4h-4" /></svg>
+                  </asp:LinkButton>
+                  <asp:LinkButton ID="btnDeleteGeneralDocument" runat="server" CssClass="icon-button icon-button-danger" CommandName="Delete" CommandArgument='<%# Eval("Id") %>' OnClientClick="return confirm('Delete this uploaded document?');" title="Delete document" aria-label="Delete document">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V3h8v3M19 6l-1 15H6L5 6M10 10v7M14 10v7" /></svg>
+                  </asp:LinkButton>
+                </div>
+              </td>
+            </tr>
+          </ItemTemplate>
+          <FooterTemplate></tbody></table></div></FooterTemplate>
+        </asp:Repeater>
+      </div>
       <div class="form-field">
-        <span class="lbl">Pre-bid meeting required <span class="req">*</span></span>
+        <span class="lbl">Pre-bid meeting required</span>
         <asp:RadioButtonList ID="rblPreBid" runat="server" RepeatDirection="Horizontal">
             <asp:ListItem Text="Yes" Value="1" /><asp:ListItem Text="No" Value="0" />
         </asp:RadioButtonList>
@@ -86,15 +123,11 @@
     <h4>Budget &amp; Technical Sanction Details</h4>
     <div class="form-grid">
       <div class="form-field form-field-wide">
-        <label class="lbl" for="<%= txtBudgetInformation.ClientID %>">Budget information <span class="req">*</span></label>
+        <label class="lbl" for="<%= txtBudgetInformation.ClientID %>">Budget head / budget information <span class="req">*</span></label>
         <asp:TextBox ID="txtBudgetInformation" runat="server" CssClass="in" MaxLength="300" />
         <span class="validation-error" id="errBudgetInformation" role="alert"></span>
       </div>
-      <div class="form-field">
-        <label class="lbl" for="<%= txtBudget.ClientID %>">Budget head <span class="req">*</span></label>
-        <asp:TextBox ID="txtBudget" runat="server" MaxLength="100" CssClass="in" />
-        <span class="validation-error" id="errBudget" role="alert"></span>
-      </div>
+      <asp:TextBox ID="txtBudget" runat="server" Visible="false" />
       <div class="form-field">
         <label class="lbl" for="<%= txtTsAa.ClientID %>">Technical sanction number <span class="req">*</span></label>
         <asp:TextBox ID="txtTsAa" runat="server" MaxLength="100" CssClass="in" />
@@ -119,7 +152,7 @@
 
   <asp:View ID="v3" runat="server">
     <h3>Step 3 &mdash; GIS Map</h3>
-    <p class="hint">Choose two or three points, then click the map to place each point. Coordinates and map markers update automatically.</p>
+    <p class="hint">Choose two or three points, then click the map to place each point. The selected coordinates are retained and a clear route preview line is drawn. Actual infrastructure geometry will be highlighted only when a GIS geometry source is available.</p>
     <div class="form-grid">
     <div class="form-field form-field-full">
     <label class="lbl">Route points</label>
@@ -230,8 +263,6 @@
         ok = requiredText("<%= txtTitle.ClientID %>", "errTitle", "Project title is required and must be 100 characters or fewer.", function (value) { return value.length <= 100; }) && ok;
         ok = requiredText("<%= txtDesc.ClientID %>", "errDesc", "Project description is required.") && ok;
         ok = requiredSelect("<%= ddlDept.ClientID %>", "errDept", "Select a department.") && ok;
-        ok = requiredSelect("<%= ddlTenderMethod.ClientID %>", "errMethod", "Select a tender method.") && ok;
-        ok = requiredSelect("<%= ddlTenderCategory.ClientID %>", "errCategory", "Select a tender category.") && ok;
         ok = requiredSelect("<%= ddlWorkType.ClientID %>", "errWorkType", "Select a work type.") && ok;
         ok = requiredSelect("<%= ddlFinancialYear.ClientID %>", "errFinancialYear", "Select a budgeting financial year.") && ok;
         var cost = element("<%= txtCost.ClientID %>");
@@ -243,18 +274,11 @@
             ok = report("<%= txtCost.ClientID %>", "errCost", validCost ? "" : "Enter an amount greater than 0, with no more than 2 decimal places.") && ok;
         }
         ok = requiredText("<%= txtTerms.ClientID %>", "errTerms", "Terms and conditions are required.") && ok;
-        var preBid = selectedRadio("<%= rblPreBid.UniqueID %>");
-        var preBidError = element("errPreBid");
-        if (preBidError) {
-            preBidError.textContent = preBid ? "" : "Choose Yes or No for the pre-bid meeting.";
-            ok = !!preBid && ok;
-        }
         return ok;
     }
     function validateStepTwo() {
         var ok = true;
         ok = requiredText("<%= txtBudgetInformation.ClientID %>", "errBudgetInformation", "Budget information is required.") && ok;
-        ok = requiredText("<%= txtBudget.ClientID %>", "errBudget", "Budget head is required.") && ok;
         ok = requiredText("<%= txtTsAa.ClientID %>", "errTsAa", "Technical sanction number is required.") && ok;
         ok = requiredText("<%= txtTechnicalAuthority.ClientID %>", "errAuthority", "Sanctioning authority is required.") && ok;
         ok = requiredText("<%= txtSanctionDate.ClientID %>", "errSanctionDate", "Enter a valid sanction date.", function (value) {
@@ -298,6 +322,44 @@
         if (step === 3) return validateStepThree();
         return false;
     };
+    window.validateGeneralDocumentUpload = function () {
+        var fileInput = element("<%= fuGeneralDocuments.ClientID %>");
+        var error = element("errGeneralDocuments");
+        if (!fileInput || !error) return true;
+        var files = fileInput.files;
+        if (!files || files.length === 0) {
+            error.textContent = "Choose at least one PDF or DOCX document.";
+            return false;
+        }
+        for (var i = 0; i < files.length; i++) {
+            if (!/\.(pdf|docx)$/i.test(files[i].name)) {
+                error.textContent = "Only PDF and DOCX files are allowed.";
+                return false;
+            }
+            if (files[i].size > 10485760) {
+                error.textContent = "Each document must be 10 MB or smaller.";
+                return false;
+            }
+            if (files[i].size === 0) {
+                error.textContent = "Empty files are not allowed.";
+                return false;
+            }
+        }
+        error.textContent = "";
+        return true;
+    };
+    window.validateGeneralDocumentReplace = function (button) {
+        var row = button.closest("tr");
+        var fileInput = row ? row.querySelector('input[type="file"]') : null;
+        if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+            alert("Choose a PDF or DOCX file to replace this document.");
+            return false;
+        }
+        var file = fileInput.files[0];
+        if (!/\.(pdf|docx)$/i.test(file.name)) { alert("Only PDF and DOCX files are allowed."); return false; }
+        if (file.size > 10485760) { alert("The replacement document must be 10 MB or smaller."); return false; }
+        return confirm("Replace this uploaded document?");
+    };
     window.validateDocumentUpload = function (button) {
         var row = button.closest("tr");
         var file = row ? row.querySelector('input[type="file"]') : null;
@@ -338,6 +400,7 @@
         maxZoom: 19, attribution: "&copy; OpenStreetMap contributors"
     }).addTo(map);
     var markers = {};
+    var selectedRoute = null;
     var pointChoice = document.getElementById("mapPointChoice");
     var fields = {
         1: ["<%= txtSLat.ClientID %>", "<%= txtSLng.ClientID %>"],
@@ -345,6 +408,7 @@
         3: ["<%= txtThirdLat.ClientID %>", "<%= txtThirdLng.ClientID %>"]
     };
     function updateMarkers() {
+        var coordinates = [];
         Object.keys(fields).forEach(function (key) {
             var latField = document.getElementById(fields[key][0]);
             var lngField = document.getElementById(fields[key][1]);
@@ -355,8 +419,27 @@
                 var location = [lat, lng];
                 if (markers[key]) markers[key].setLatLng(location);
                 else markers[key] = L.marker(location).addTo(map).bindPopup("Point " + key);
+                coordinates.push(location);
+            } else if (markers[key]) {
+                map.removeLayer(markers[key]);
+                delete markers[key];
             }
         });
+        if (selectedRoute) {
+            map.removeLayer(selectedRoute);
+            selectedRoute = null;
+        }
+        if (coordinates.length >= 2) {
+            selectedRoute = L.polyline(coordinates, {
+                color: "#d95d97",
+                weight: 7,
+                opacity: 0.95,
+                lineCap: "round",
+                lineJoin: "round"
+            }).addTo(map);
+            selectedRoute.bindPopup("Selected GIS route preview");
+            map.fitBounds(selectedRoute.getBounds(), { padding: [28, 28], maxZoom: 17 });
+        }
     }
     map.on("click", function (event) {
         var key = pointChoice.value;

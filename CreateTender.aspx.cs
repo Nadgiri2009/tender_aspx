@@ -2,6 +2,8 @@ using System;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
+using System.IO;
+using System.Security.Cryptography;
 using System.Text;
 using System.Web;
 using System.Web.UI;
@@ -17,6 +19,7 @@ public partial class CreateTenderPage : Page
         base.OnInit(e);
         if (!IsPostBack) Session.Remove("PendingDocs");
         BindDocRows();
+        BindGeneralDocuments();
     }
 
     protected void Page_Load(object sender, EventArgs e)
@@ -30,12 +33,6 @@ public partial class CreateTenderPage : Page
             ddlWorkType.DataSource = DbHelper.Query("SELECT WorkTypeCode, WorkTypeName FROM WorkTypes WHERE IsActive=1 ORDER BY SortOrder, WorkTypeName");
             ddlWorkType.DataTextField = "WorkTypeName"; ddlWorkType.DataValueField = "WorkTypeCode"; ddlWorkType.DataBind();
             ddlWorkType.Items.Insert(0, new ListItem("-- Select --", ""));
-            ddlTenderMethod.Items.Add(new ListItem("-- Select --", ""));
-            foreach (TenderMasterOption option in TenderMasterOptions.GetMethods(false))
-                ddlTenderMethod.Items.Add(new ListItem(option.Name, option.Code));
-            ddlTenderCategory.Items.Add(new ListItem("-- Select --", ""));
-            foreach (TenderMasterOption option in TenderMasterOptions.GetCategories(false))
-                ddlTenderCategory.Items.Add(new ListItem(option.Name, option.Code));
             ddlFinancialYear.Items.Add(new ListItem("-- Select --", ""));
             int currentYear = DateTime.Now.Month >= 4 ? DateTime.Now.Year : DateTime.Now.Year - 1;
             for (int year = currentYear - 1; year <= currentYear + 3; year++)
@@ -82,14 +79,11 @@ public partial class CreateTenderPage : Page
         if (txtDesc.Text.Trim().Length == 0) errs.Add("Project description is required.");
         int dept; if (!int.TryParse(ddlDept.SelectedValue, out dept) ||
             Convert.ToInt32(DbHelper.Scalar("SELECT COUNT(*) FROM Departments WHERE DeptId=@d AND IsActive=1", DbHelper.P("@d", dept))) == 0) errs.Add("Select a department.");
-        if (string.IsNullOrEmpty(ddlTenderMethod.SelectedValue)) errs.Add("Select a tender method.");
-        if (string.IsNullOrEmpty(ddlTenderCategory.SelectedValue)) errs.Add("Select a tender category.");
         if (string.IsNullOrEmpty(ddlFinancialYear.SelectedValue)) errs.Add("Select a budgeting financial year.");
         if (string.IsNullOrEmpty(ddlWorkType.SelectedValue) ||
             Convert.ToInt32(DbHelper.Scalar("SELECT COUNT(*) FROM WorkTypes WHERE WorkTypeCode=@c AND IsActive=1", DbHelper.P("@c", ddlWorkType.SelectedValue))) == 0) errs.Add("Select a work type.");
         decimal cost; if (!Dec(txtCost.Text, out cost) || cost <= 0 || cost > 9999999999999m) errs.Add("Estimated cost must be a positive amount.");
         if (txtTerms.Text.Trim().Length == 0) errs.Add("Terms and conditions are required.");
-        if (rblPreBid.SelectedValue == "") errs.Add("Select whether a Pre-Bid meeting is required.");
         return errs.Count == before;
     }
 
@@ -97,7 +91,6 @@ public partial class CreateTenderPage : Page
     {
         int before = errs.Count;
         if (txtBudgetInformation.Text.Trim().Length == 0) errs.Add("Budget information is required.");
-        if (txtBudget.Text.Trim().Length == 0) errs.Add("Budget head is required.");
         if (txtTsAa.Text.Trim().Length == 0) errs.Add("Technical sanction number is required.");
         if (txtTechnicalAuthority.Text.Trim().Length == 0) errs.Add("Sanctioning authority is required.");
         DateTime sanctionDate;
@@ -139,7 +132,16 @@ public partial class CreateTenderPage : Page
             dt = new DataTable();
             dt.Columns.Add("Category"); dt.Columns.Add("Original"); dt.Columns.Add("Stored"); dt.Columns.Add("ContentType");
             dt.Columns.Add("Size", typeof(long)); dt.Columns.Add("Sha");
+            dt.Columns.Add("Id"); dt.Columns.Add("UploadDate"); dt.Columns.Add("FileType");
+            dt.Columns.Add("General", typeof(bool));
             Session["PendingDocs"] = dt;
+        }
+        else
+        {
+            if (!dt.Columns.Contains("Id")) dt.Columns.Add("Id");
+            if (!dt.Columns.Contains("UploadDate")) dt.Columns.Add("UploadDate");
+            if (!dt.Columns.Contains("FileType")) dt.Columns.Add("FileType");
+            if (!dt.Columns.Contains("General")) dt.Columns.Add("General", typeof(bool));
         }
         return dt;
     }
@@ -180,6 +182,120 @@ public partial class CreateTenderPage : Page
     protected void btnE1_Click(object s, EventArgs e) { Go(0); }
     protected void btnE2_Click(object s, EventArgs e) { Go(1); }
     protected void btnE3_Click(object s, EventArgs e) { Go(2); }
+
+    // ---------- general supporting documents ----------
+    void BindGeneralDocuments()
+    {
+        DataTable source = Pending();
+        DataTable result = source.Clone();
+        foreach (DataRow row in source.Rows)
+        {
+            if (Convert.ToBoolean(row["General"] != DBNull.Value ? row["General"] : false))
+                result.ImportRow(row);
+        }
+        rptGeneralDocuments.DataSource = result;
+        rptGeneralDocuments.DataBind();
+    }
+
+    bool SavePendingDocument(HttpPostedFile file, out UpFile up, out string err)
+    {
+        up = null;
+        err = null;
+        if (file == null || file.ContentLength == 0) { err = "Choose a non-empty PDF or DOCX file."; return false; }
+        if (file.ContentLength > DbHelper.MaxUploadBytes) { err = "File exceeds the 10 MB limit."; return false; }
+
+        string name = Path.GetFileName(file.FileName);
+        string ext = Path.GetExtension(name).ToLowerInvariant();
+        if (ext != ".pdf" && ext != ".docx") { err = "Only PDF and DOCX files are allowed."; return false; }
+
+        byte[] buf = new byte[file.ContentLength];
+        file.InputStream.Read(buf, 0, buf.Length);
+        if (ext == ".pdf" && !(buf.Length > 4 && buf[0] == 0x25 && buf[1] == 0x50 && buf[2] == 0x44 && buf[3] == 0x46))
+        { err = "The file is not a valid PDF."; return false; }
+        if (ext == ".docx" && !(buf.Length > 4 && buf[0] == 0x50 && buf[1] == 0x4B))
+        { err = "The file is not a valid DOCX document."; return false; }
+
+        string stored = Guid.NewGuid().ToString("N") + ext;
+        File.WriteAllBytes(Path.Combine(DbHelper.UploadRoot(), stored), buf);
+        up = new UpFile();
+        up.Original = DbHelper.Trunc(name, 255);
+        up.Stored = stored;
+        up.ContentType = DbHelper.Trunc(file.ContentType, 100);
+        up.Size = buf.Length;
+        using (SHA256 sha = SHA256.Create()) up.Sha = BitConverter.ToString(sha.ComputeHash(buf)).Replace("-", "").ToLowerInvariant();
+        return true;
+    }
+
+    protected void btnAddGeneralDocuments_Click(object sender, EventArgs e)
+    {
+        if (!DbHelper.Guard("JE")) return;
+        if (fuGeneralDocuments.PostedFiles == null || fuGeneralDocuments.PostedFiles.Count == 0)
+        {
+            ShowErr("Choose at least one PDF or DOCX document.");
+            return;
+        }
+
+        int added = 0;
+        foreach (HttpPostedFile file in fuGeneralDocuments.PostedFiles)
+        {
+            UpFile up;
+            string err;
+            if (!SavePendingDocument(file, out up, out err)) { ShowErr(err); continue; }
+            DataTable pending = Pending();
+            pending.Rows.Add("NIT", up.Original, up.Stored, up.ContentType, up.Size, up.Sha,
+                Guid.NewGuid().ToString("N"), DateTime.Now.ToString("dd-MMM-yyyy"), Path.GetExtension(up.Original).ToUpperInvariant().TrimStart('.'), true);
+            added++;
+        }
+        if (added > 0)
+        {
+            litMsg.Text = "<div class=\"alert ok\">" + added + " document(s) added.</div>";
+            BuildReview();
+        }
+        BindGeneralDocuments();
+    }
+
+    protected void rptGeneralDocuments_ItemCommand(object source, RepeaterCommandEventArgs e)
+    {
+        if (!DbHelper.Guard("JE")) return;
+        string id = Convert.ToString(e.CommandArgument);
+        if (string.IsNullOrEmpty(id)) return;
+        DataTable pending = Pending();
+        DataRow[] rows = pending.Select("Id='" + id.Replace("'", "''") + "'");
+        if (rows.Length == 0) return;
+
+        if (e.CommandName == "Delete")
+        {
+            DeleteStoredFile(Convert.ToString(rows[0]["Stored"]));
+            pending.Rows.Remove(rows[0]);
+            litMsg.Text = "<div class=\"alert ok\">Document deleted.</div>";
+        }
+        else if (e.CommandName == "Replace")
+        {
+            FileUpload upload = (FileUpload)e.Item.FindControl("fuReplaceGeneralDocument");
+            UpFile up;
+            string err;
+            if (!SavePendingDocument(upload.PostedFile, out up, out err)) { ShowErr(err); return; }
+            DeleteStoredFile(Convert.ToString(rows[0]["Stored"]));
+            rows[0]["Original"] = up.Original;
+            rows[0]["Stored"] = up.Stored;
+            rows[0]["ContentType"] = up.ContentType;
+            rows[0]["Size"] = up.Size;
+            rows[0]["Sha"] = up.Sha;
+            rows[0]["UploadDate"] = DateTime.Now.ToString("dd-MMM-yyyy");
+            rows[0]["FileType"] = Path.GetExtension(up.Original).ToUpperInvariant().TrimStart('.');
+            litMsg.Text = "<div class=\"alert ok\">Document replaced.</div>";
+        }
+        BuildReview();
+        BindGeneralDocuments();
+    }
+
+    void DeleteStoredFile(string storedName)
+    {
+        if (string.IsNullOrEmpty(storedName)) return;
+        string safeName = Path.GetFileName(storedName);
+        string path = Path.Combine(DbHelper.UploadRoot(), safeName);
+        if (File.Exists(path)) File.Delete(path);
+    }
 
     // ---------- uploads ----------
     void BindDocRows()
@@ -224,17 +340,16 @@ public partial class CreateTenderPage : Page
     {
         decimal cost; Dec(txtCost.Text, out cost);
         litS1.Text = "<table class='kv'>" + Kv("Project title", txtTitle.Text.Trim()) + KvH("Project description", HttpUtility.HtmlEncode(txtDesc.Text).Replace("\n", "<br/>")) +
-            Kv("Department", ddlDept.SelectedItem.Text) + Kv("Tender method", ddlTenderMethod.SelectedItem.Text) +
-            Kv("Tender category", ddlTenderCategory.SelectedItem.Text) + Kv("Project work type", ddlWorkType.SelectedItem.Text) +
+            Kv("Department", ddlDept.SelectedItem.Text) + Kv("Project work type", ddlWorkType.SelectedItem.Text) +
             Kv("Financial year", ddlFinancialYear.SelectedValue) + Kv("Estimated tender value (INR)", cost.ToString("N2", CultureInfo.InvariantCulture)) +
             KvH("Additional conditions", HttpUtility.HtmlEncode(txtConditions.Text).Replace("\n", "<br/>")) +
             KvH("Terms and conditions", HttpUtility.HtmlEncode(txtTerms.Text).Replace("\n", "<br/>")) +
-            Kv("Pre-bid meeting required", rblPreBid.SelectedValue == "1" ? "Yes" : "No") + "</table>";
+            Kv("Pre-bid meeting required", rblPreBid.SelectedValue == "1" ? "Yes" : (rblPreBid.SelectedValue == "0" ? "No" : "Not specified")) + "</table>";
         litS2.Text = "<table class='kv'>" + Kv("Administration", chkAdministration.Checked ? "Approved" : "Pending") +
             Kv("Technical Sanction", chkTechnicalSanction.Checked ? "Approved" : "Pending") +
             Kv("General Body", chkGeneralBody.Checked ? "Approved" : "Pending") +
             Kv("DPDC", chkDpdc.Checked ? "Approved" : "Pending") +
-            Kv("Budget information", txtBudgetInformation.Text.Trim()) + Kv("Budget head", txtBudget.Text.Trim()) +
+            Kv("Budget head / budget information", txtBudgetInformation.Text.Trim()) +
             Kv("Technical sanction number", txtTsAa.Text.Trim()) + Kv("Sanctioning authority", txtTechnicalAuthority.Text.Trim()) +
             Kv("Sanction date", txtSanctionDate.Text.Trim()) + "</table>";
         StringBuilder gis = new StringBuilder("<table class='kv'>");
@@ -249,7 +364,10 @@ public partial class CreateTenderPage : Page
         foreach (DataRow r in Pending().Rows)
         {
             serial++;
-            d.Append("<tr><td>").Append(serial).Append("</td><td>").Append(HttpUtility.HtmlEncode((string)r["Category"])).Append("</td><td>").Append(HttpUtility.HtmlEncode((string)r["Original"])).Append("</td><td>")
+            bool general = Convert.ToBoolean(r["General"] != DBNull.Value ? r["General"] : false);
+            d.Append("<tr><td>").Append(serial).Append("</td><td>")
+                .Append(general ? "Supporting Document" : HttpUtility.HtmlEncode((string)r["Category"]))
+                .Append("</td><td>").Append(HttpUtility.HtmlEncode((string)r["Original"])).Append("</td><td>")
                 .Append(((long)r["Size"] / 1024)).Append(" KB</td><td>")
                 .Append(DbHelper.Short(r["Sha"])).Append("</td></tr>");
         }
@@ -267,6 +385,7 @@ public partial class CreateTenderPage : Page
         if (!Validate3(errs)) { Go(3); ShowErrs(errs); BindDocRows(); return; }
 
         decimal cost; Dec(txtCost.Text, out cost);
+        txtBudget.Text = txtBudgetInformation.Text.Trim();
         decimal a, b, c, d, thirdLat = 0m, thirdLng = 0m;
         Dec(txtSLat.Text, out a); Dec(txtSLng.Text, out b); Dec(txtELat.Text, out c); Dec(txtELng.Text, out d);
         object thirdLatValue = null, thirdLngValue = null;
@@ -294,8 +413,10 @@ public partial class CreateTenderPage : Page
                     DbHelper.P("@no", tenderNo), DbHelper.P("@d", int.Parse(ddlDept.SelectedValue)), DbHelper.P("@w", ddlWorkType.SelectedValue),
                     DbHelper.P("@t", txtTitle.Text.Trim()), DbHelper.P("@ds", desc.Length == 0 ? null : desc), DbHelper.PDec("@c", cost, 18, 2),
                     DbHelper.P("@ts", DbHelper.Trunc(txtTsAa.Text.Trim(), 100)), DbHelper.P("@bh", DbHelper.Trunc(txtBudget.Text.Trim(), 100)),
-                    DbHelper.P("@pb", rblPreBid.SelectedValue == "1"), DbHelper.P("@at", conditions.Length == 0 ? null : conditions),
-                    DbHelper.P("@method", ddlTenderMethod.SelectedValue), DbHelper.P("@category", ddlTenderCategory.SelectedValue),
+                    (rblPreBid.SelectedValue == "1" ? DbHelper.P("@pb", true) :
+                     rblPreBid.SelectedValue == "0" ? DbHelper.P("@pb", false) : DbHelper.P("@pb", DBNull.Value)),
+                    DbHelper.P("@at", conditions.Length == 0 ? null : conditions),
+                    DbHelper.P("@method", DBNull.Value), DbHelper.P("@category", DBNull.Value),
                     DbHelper.P("@fy", ddlFinancialYear.SelectedValue), DbHelper.P("@conditions", conditions.Length == 0 ? null : conditions),
                     DbHelper.P("@terms", terms), DbHelper.P("@admin", chkAdministration.Checked),
                     DbHelper.P("@technical", chkTechnicalSanction.Checked), DbHelper.P("@general", chkGeneralBody.Checked), DbHelper.P("@dpdc", chkDpdc.Checked),
