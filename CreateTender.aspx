@@ -164,6 +164,7 @@
     <label class="lbl" for="mapPointChoice">Select point to place</label>
     <select id="mapPointChoice" class="in"><option value="1">Point 1</option><option value="2">Point 2</option><option value="3">Point 3</option></select>
     <div id="tenderMap" class="location-map" aria-label="Select tender work location on map"></div>
+    <div id="gisFeatureStatus" class="hint gis-feature-status" role="status" aria-live="polite">Click a building, house, road, or water line to identify its real map geometry.</div>
     </div>
     <div class="gis-grid">
       <div class="form-field"><label class="lbl" for="<%= txtSLat.ClientID %>">Point 1 latitude</label><asp:TextBox ID="txtSLat" runat="server" CssClass="in" /><span class="validation-error" id="errSLat" role="alert"></span></div>
@@ -181,6 +182,9 @@
     <span class="validation-error" id="errLocationName" role="alert"></span>
     </div>
     <asp:HiddenField ID="hfPointCount" runat="server" Value="2" />
+    <asp:HiddenField ID="hfGisFeatureType" runat="server" />
+    <asp:HiddenField ID="hfGisFeatureId" runat="server" />
+    <asp:HiddenField ID="hfGisGeometryJson" runat="server" />
     <div class="form-actions"><asp:Button ID="btnBack3" runat="server" Text="&laquo; Back" CssClass="btn sec" OnClick="btnBack3_Click" />
          <asp:Button ID="btnNext3" runat="server" Text="Review &raquo;" CssClass="btn" OnClientClick="return validateTenderStep(3);" OnClick="btnNext3_Click" /></div>
     </div>
@@ -401,12 +405,133 @@
     }).addTo(map);
     var markers = {};
     var selectedRoute = null;
+    var featureLayer = null;
+    var featureLookupTimer = null;
+    var featureStatus = document.getElementById("gisFeatureStatus");
     var pointChoice = document.getElementById("mapPointChoice");
     var fields = {
         1: ["<%= txtSLat.ClientID %>", "<%= txtSLng.ClientID %>"],
         2: ["<%= txtELat.ClientID %>", "<%= txtELng.ClientID %>"],
         3: ["<%= txtThirdLat.ClientID %>", "<%= txtThirdLng.ClientID %>"]
     };
+    function setFeatureStatus(message) {
+        if (featureStatus) featureStatus.textContent = message;
+    }
+    function clearSelectedFeature() {
+        if (featureLayer) {
+            map.removeLayer(featureLayer);
+            featureLayer = null;
+        }
+        var typeField = document.getElementById("<%= hfGisFeatureType.ClientID %>");
+        var idField = document.getElementById("<%= hfGisFeatureId.ClientID %>");
+        var geometryField = document.getElementById("<%= hfGisGeometryJson.ClientID %>");
+        if (typeField) typeField.value = "";
+        if (idField) idField.value = "";
+        if (geometryField) geometryField.value = "";
+    }
+    function compactGeometryJson(geometry) {
+        try { return JSON.stringify(geometry); }
+        catch (error) { return ""; }
+    }
+    function renderFeature(element) {
+        if (!element || !element.type) return false;
+        var latLngs = [];
+        if (element.geometry) {
+            element.geometry.forEach(function (node) {
+                if (typeof node.lat === "number" && typeof node.lon === "number") latLngs.push([node.lat, node.lon]);
+            });
+        }
+        if (latLngs.length < 2) return false;
+
+        if (featureLayer) map.removeLayer(featureLayer);
+        var tags = element.tags || {};
+        var isArea = latLngs.length >= 4 &&
+            latLngs[0][0] === latLngs[latLngs.length - 1][0] &&
+            latLngs[0][1] === latLngs[latLngs.length - 1][1];
+        var featureType = tags.building ? "Building" :
+            tags.highway ? "Road" :
+            tags.waterway ? "Water Line" :
+            tags.man_made ? "Infrastructure" : "GIS Feature";
+
+        if (isArea) {
+            featureLayer = L.polygon(latLngs, {
+                color: "#70256B",
+                weight: 5,
+                opacity: 1,
+                fillColor: "#D95D97",
+                fillOpacity: 0.28
+            }).addTo(map);
+        } else {
+            featureLayer = L.polyline(latLngs, {
+                color: "#70256B",
+                weight: 7,
+                opacity: 1,
+                lineCap: "round",
+                lineJoin: "round"
+            }).addTo(map);
+        }
+        featureLayer.bindPopup(featureType);
+        featureLayer.openPopup();
+        map.fitBounds(featureLayer.getBounds(), { padding: [30, 30], maxZoom: 19 });
+
+        var typeField = document.getElementById("<%= hfGisFeatureType.ClientID %>");
+        var idField = document.getElementById("<%= hfGisFeatureId.ClientID %>");
+        var geometryField = document.getElementById("<%= hfGisGeometryJson.ClientID %>");
+        if (typeField) typeField.value = featureType;
+        if (idField) idField.value = String(element.type || "") + "/" + String(element.id || "");
+        if (geometryField) geometryField.value = compactGeometryJson(latLngs);
+        setFeatureStatus(featureType + " selected. " + latLngs.length + " real map points loaded.");
+        return true;
+    }
+    function lookupRealFeature(lat, lng) {
+        if (featureLookupTimer) clearTimeout(featureLookupTimer);
+        setFeatureStatus("Matching the selected location to real map geometry...");
+        var query = "[out:json][timeout:20];(" +
+            "way(around:35," + lat + "," + lng + ")[building];" +
+            "way(around:35," + lat + "," + lng + ")[highway];" +
+            "way(around:35," + lat + "," + lng + ")[waterway];" +
+            "way(around:35," + lat + "," + lng + ")[man_made];" +
+            "relation(around:35," + lat + "," + lng + ")[building];" +
+            ");out geom;";
+        featureLookupTimer = setTimeout(function () {
+            fetch("https://overpass-api.de/api/interpreter", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+                body: "data=" + encodeURIComponent(query)
+            }).then(function (response) {
+                if (!response.ok) throw new Error("GIS lookup failed");
+                return response.json();
+            }).then(function (data) {
+                var elements = data.elements || [];
+                if (elements.length === 0) {
+                    clearSelectedFeature();
+                    setFeatureStatus("No building, road, water line, or mapped infrastructure was found near this point.");
+                    return;
+                }
+                function featureDistance(element) {
+                    if (!element.geometry) return Number.MAX_VALUE;
+                    var nearest = Number.MAX_VALUE;
+                    element.geometry.forEach(function (node) {
+                        if (typeof node.lat !== "number" || typeof node.lon !== "number") return;
+                        var latDifference = node.lat - lat;
+                        var lngDifference = node.lon - lng;
+                        var distance = latDifference * latDifference + lngDifference * lngDifference;
+                        if (distance < nearest) nearest = distance;
+                    });
+                    return nearest;
+                }
+                elements.sort(function (a, b) { return featureDistance(a) - featureDistance(b); });
+                for (var i = 0; i < elements.length; i++) {
+                    if (renderFeature(elements[i])) return;
+                }
+                clearSelectedFeature();
+                setFeatureStatus("Mapped geometry was unavailable for this location.");
+            }).catch(function () {
+                clearSelectedFeature();
+                setFeatureStatus("The real-time GIS geometry service could not be reached. Coordinate points remain selected.");
+            });
+        }, 350);
+    }
     function updateMarkers() {
         var coordinates = [];
         var pointCoordinates = {};
@@ -470,12 +595,22 @@
         document.getElementById(fields[key][0]).value = event.latlng.lat.toFixed(6);
         document.getElementById(fields[key][1]).value = event.latlng.lng.toFixed(6);
         updateMarkers();
+        lookupRealFeature(event.latlng.lat, event.latlng.lng);
         if (markers[key]) markers[key].openPopup();
     });
     Object.keys(fields).forEach(function (key) {
         fields[key].forEach(function (fieldId) {
             var field = document.getElementById(fieldId);
-            if (field) field.addEventListener("change", updateMarkers);
+            if (field) field.addEventListener("change", function () {
+                updateMarkers();
+                var latField = document.getElementById(fields[key][0]);
+                var lngField = document.getElementById(fields[key][1]);
+                if (latField && lngField) {
+                    var lat = parseFloat(latField.value);
+                    var lng = parseFloat(lngField.value);
+                    if (!isNaN(lat) && !isNaN(lng)) lookupRealFeature(lat, lng);
+                }
+            });
         });
     });
     updateMarkers();

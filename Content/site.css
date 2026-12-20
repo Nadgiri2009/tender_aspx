@@ -139,6 +139,7 @@ body{background:var(--paper);color:#26394d;font-size:15px}
 .responsive-table .public-tender-table td,.responsive-table .public-tender-table th{vertical-align:middle}
 .responsive-table .public-tender-table td[data-label="Document Name"]{min-width:230px;overflow-wrap:anywhere}
 .responsive-table .public-tender-table td[data-label="Actions"]{min-width:220px}
+.gis-feature-status{display:block;margin:8px 0 0;padding:10px 12px;border:1px solid #decfdc;border-radius:8px;background:#f4edf4;color:var(--palette-magenta)!important;font-size:12px;line-height:1.45}
 
 @media(max-width:560px){
   .document-upload-row{align-items:flex-start}

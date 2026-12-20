@@ -357,6 +357,9 @@ public partial class CreateTenderPage : Page
             .Append(Kv("Point 1 (Lat, Lng)", txtSLat.Text.Trim() + ", " + txtSLng.Text.Trim()))
             .Append(Kv("Point 2 (Lat, Lng)", txtELat.Text.Trim() + ", " + txtELng.Text.Trim()));
         if (rblPointCount.SelectedValue == "3") gis.Append(Kv("Point 3 (Lat, Lng)", txtThirdLat.Text.Trim() + ", " + txtThirdLng.Text.Trim()));
+        if (!string.IsNullOrEmpty(hfGisFeatureType.Value))
+            gis.Append(Kv("GIS feature type", hfGisFeatureType.Value))
+                .Append(Kv("GIS feature reference", hfGisFeatureId.Value));
         gis.Append(Kv("Location / site address", txtLocationName.Text.Trim())).Append("</table>");
         litS3.Text = gis.ToString();
         StringBuilder d = new StringBuilder("<div class='public-table-wrap'><table class='public-tender-table'><thead><tr><th>S.No.</th><th>Document</th><th>File</th><th>Size</th><th>SHA-256</th></tr></thead><tbody>");
@@ -406,9 +409,9 @@ public partial class CreateTenderPage : Page
                     "INSERT INTO Tenders (TenderNo,DepartmentId,WorkType,Title,Description,EstimatedCost,TsAaNumber,BudgetHead,IsPreBidRequired,AdditionalTerms," +
                     "TenderMethod,TenderCategory,FinancialYear,AdditionalConditions,TermsAndConditions,AdministrationApproved,TechnicalSanctionApproved,GeneralBodyApproved,DpdcApproved," +
                     "BudgetInformation,TechnicalAuthority,SanctionDate,GisPointCount,ThirdLat,ThirdLng,LocationName," +
-                    "StartLat,StartLng,EndLat,EndLng,StatusCode,CreatedBy) " +
+                    "GisFeatureType,GisFeatureId,GisGeometryJson,StartLat,StartLng,EndLat,EndLng,StatusCode,CreatedBy) " +
                     "VALUES (@no,@d,@w,@t,@ds,@c,@ts,@bh,@pb,@at,@method,@category,@fy,@conditions,@terms,@admin,@technical,@general,@dpdc," +
-                    "@budgetInfo,@authority,@sanctionDate,@pointCount,@thirdLat,@thirdLng,@location,@sla,@slg,@ela,@elg,'PENDING_DATES_NIT',@u); " +
+                    "@budgetInfo,@authority,@sanctionDate,@pointCount,@thirdLat,@thirdLng,@location,@gisFeatureType,@gisFeatureId,@gisGeometryJson,@sla,@slg,@ela,@elg,'PENDING_DATES_NIT',@u); " +
                     "SELECT CAST(SCOPE_IDENTITY() AS INT);",
                     DbHelper.P("@no", tenderNo), DbHelper.P("@d", int.Parse(ddlDept.SelectedValue)), DbHelper.P("@w", ddlWorkType.SelectedValue),
                     DbHelper.P("@t", txtTitle.Text.Trim()), DbHelper.P("@ds", desc.Length == 0 ? null : desc), DbHelper.PDec("@c", cost, 18, 2),
@@ -424,6 +427,9 @@ public partial class CreateTenderPage : Page
                     DbHelper.P("@sanctionDate", sanctionDate), DbHelper.P("@pointCount", Convert.ToByte(rblPointCount.SelectedValue)),
                     DbHelper.PDec("@thirdLat", thirdLatValue, 9, 6), DbHelper.PDec("@thirdLng", thirdLngValue, 9, 6),
                     DbHelper.P("@location", txtLocationName.Text.Trim()),
+                    DbHelper.P("@gisFeatureType", string.IsNullOrEmpty(hfGisFeatureType.Value) ? null : hfGisFeatureType.Value),
+                    DbHelper.P("@gisFeatureId", string.IsNullOrEmpty(hfGisFeatureId.Value) ? null : hfGisFeatureId.Value),
+                    DbHelper.P("@gisGeometryJson", string.IsNullOrEmpty(hfGisGeometryJson.Value) ? null : hfGisGeometryJson.Value),
                     DbHelper.PDec("@sla", a, 9, 6), DbHelper.PDec("@slg", b, 9, 6), DbHelper.PDec("@ela", c, 9, 6), DbHelper.PDec("@elg", d, 9, 6),
                     DbHelper.P("@u", DbHelper.UserId)));
 
