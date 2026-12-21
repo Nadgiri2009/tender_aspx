@@ -95,7 +95,7 @@ public partial class CreateTenderPage : Page
         if (txtTechnicalAuthority.Text.Trim().Length == 0) errs.Add("Sanctioning authority is required.");
         DateTime sanctionDate;
         if (!DateTime.TryParseExact(txtSanctionDate.Text.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out sanctionDate))
-            errs.Add("Enter a valid technical sanction date.");
+            errs.Add("Enter a valid technical Technical Sanction date.");
         return errs.Count == before;
     }
 
@@ -351,7 +351,7 @@ public partial class CreateTenderPage : Page
             Kv("DPDC", chkDpdc.Checked ? "Approved" : "Pending") +
             Kv("Budget head / budget information", txtBudgetInformation.Text.Trim()) +
             Kv("Technical sanction number", txtTsAa.Text.Trim()) + Kv("Sanctioning authority", txtTechnicalAuthority.Text.Trim()) +
-            Kv("Sanction date", txtSanctionDate.Text.Trim()) + "</table>";
+            Kv("Technical Sanction date", txtSanctionDate.Text.Trim()) + "</table>";
         StringBuilder gis = new StringBuilder("<table class='kv'>");
         gis.Append(Kv("Route points", rblPointCount.SelectedValue))
             .Append(Kv("Point 1 (Lat, Lng)", txtSLat.Text.Trim() + ", " + txtSLng.Text.Trim()))

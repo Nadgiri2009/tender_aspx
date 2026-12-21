@@ -78,7 +78,7 @@ public partial class TenderDetailsPage : Page
         AddDetail(sb, "Budget head", Value(row, "BudgetHead"));
         AddDetail(sb, "Technical sanction number", Value(row, "TsAaNumber"));
         AddDetail(sb, "Sanctioning authority", Value(row, "TechnicalAuthority"));
-        AddDetail(sb, "Sanction date", DateOnlyValue(row, "SanctionDate"));
+        AddDetail(sb, "Technical Sanction date", DateOnlyValue(row, "SanctionDate"));
         AddDetail(sb, "Status", DbHelper.StatusLabel(Convert.ToString(row["StatusCode"])));
         sb.Append("</div>");
         AddText(sb, "Project description", Value(row, "Description"));

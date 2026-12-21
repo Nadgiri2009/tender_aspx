@@ -139,7 +139,7 @@
         <span class="validation-error" id="errAuthority" role="alert"></span>
       </div>
       <div class="form-field">
-        <label class="lbl" for="<%= txtSanctionDate.ClientID %>">Sanction date <span class="req">*</span></label>
+        <label class="lbl" for="<%= txtSanctionDate.ClientID %>">Technical Sanction date <span class="req">*</span></label>
         <asp:TextBox ID="txtSanctionDate" runat="server" TextMode="Date" CssClass="in" />
         <span class="validation-error" id="errSanctionDate" role="alert"></span>
       </div>
@@ -285,7 +285,7 @@
         ok = requiredText("<%= txtBudgetInformation.ClientID %>", "errBudgetInformation", "Budget information is required.") && ok;
         ok = requiredText("<%= txtTsAa.ClientID %>", "errTsAa", "Technical sanction number is required.") && ok;
         ok = requiredText("<%= txtTechnicalAuthority.ClientID %>", "errAuthority", "Sanctioning authority is required.") && ok;
-        ok = requiredText("<%= txtSanctionDate.ClientID %>", "errSanctionDate", "Enter a valid sanction date.", function (value) {
+        ok = requiredText("<%= txtSanctionDate.ClientID %>", "errSanctionDate", "Enter a valid Technical Sanction date.", function (value) {
             if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
             var date = new Date(value + "T00:00:00Z");
             return !isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
